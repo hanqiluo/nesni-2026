@@ -23,20 +23,23 @@
     <p class='nz-finding'>countries score higher in 2026 than in 2015</p>
     <p class='nz-tile-note'><b class='nz-num dash-skeleton' data-draw='tr-lower' data-source='trend' data-field='lower' data-row='0'>—</b> countries score lower</p>
   </div>
+  <div class='nz-card' id='finding-gap'>
+    <p class='nz-tile-value'><span class='nz-big dash-skeleton' data-draw='tr-bottom-higher' data-source='trend' data-field='higher_bottom_half' data-row='0'>—</span> <span class='nz-of'>of <span class='nz-num dash-skeleton' data-draw='tr-bottom-n' data-source='trend' data-field='n_bottom_half' data-row='0'>—</span></span></p>
+    <p class='nz-finding'>countries ranked in the bottom half in 2015 score higher in 2026</p>
+    <p class='nz-tile-note'>Top half: <b class='nz-num dash-skeleton' data-draw='tr-top-higher' data-source='trend' data-field='higher_top_half' data-row='0'>—</b> of <span class='nz-num dash-skeleton' data-draw='tr-top-n' data-source='trend' data-field='n_top_half' data-row='0'>—</span> score higher, <b class='nz-num dash-skeleton' data-draw='tr-top-lower' data-source='trend' data-field='lower_top_half' data-row='0'>—</b> score lower</p>
+    <p class='nz-tile-note'>Countries that started behind are catching up.</p>
+  </div>
+  <div class='nz-card' id='finding-ranks'>
+    <p class='nz-tile-value'><span class='nz-big dash-skeleton' data-draw='sum-moved10' data-source='summary' data-field='moved10' data-row='0'>—</span> <span class='nz-of'>of <span class='nz-num' data-draw='sum-n' data-source='summary' data-field='n' data-row='0'>—</span></span></p>
+    <p class='nz-finding'>countries moved ten or more places in the ranking</p>
+    <p class='nz-tile-note'><b class='nz-num dash-skeleton' data-draw='sum-up10' data-source='summary' data-field='up10' data-row='0'>—</b> moved up, <b class='nz-num dash-skeleton' data-draw='sum-down10' data-source='summary' data-field='down10' data-row='0'>—</b> moved down</p>
+    <p class='nz-tile-note'>Largest climb: <span class='nz-num dash-skeleton' data-draw='climb-country' data-source='extremes' data-field='country' data-where='kind=climb'>—</span>, rank <span class='nz-num dash-skeleton' data-draw='climb-from' data-source='extremes' data-field='rank_2015' data-where='kind=climb'>—</span> to <span class='nz-num dash-skeleton' data-draw='climb-to' data-source='extremes' data-field='rank_2026' data-where='kind=climb'>—</span></p>
+    <p class='nz-tile-note'>Largest fall: <span class='nz-num dash-skeleton' data-draw='fall-country' data-source='extremes' data-field='country' data-where='kind=fall'>—</span>, rank <span class='nz-num dash-skeleton' data-draw='fall-from' data-source='extremes' data-field='rank_2015' data-where='kind=fall'>—</span> to <span class='nz-num dash-skeleton' data-draw='fall-to' data-source='extremes' data-field='rank_2026' data-where='kind=fall'>—</span></p>
+  </div>
   <div class='nz-card' id='finding-indicators'>
     <p class='nz-tile-value'><span class='nz-big dash-skeleton' data-draw='tr-ind' data-source='trend' data-field='indicators_improved' data-row='0'>—</span> <span class='nz-of'>of <span class='nz-num dash-skeleton' data-draw='tr-ind-all' data-source='trend' data-field='indicators' data-row='0'>—</span></span></p>
     <p class='nz-finding'>indicators improved at the median</p>
     <p class='nz-tile-note'>Not improved: <b class='nz-num dash-skeleton' data-draw='tr-not-improved' data-source='trend' data-field='not_improved' data-row='0'>—</b> (median <span class='nz-num dash-skeleton' data-draw='tr-not-improved-medians' data-source='trend' data-field='not_improved_medians' data-row='0'>—</span>)</p>
-  </div>
-  <div class='nz-card' id='finding-gap'>
-    <p class='nz-tile-value'><span class='nz-big dash-skeleton' data-draw='tr-bottom-higher' data-source='trend' data-field='higher_bottom_half' data-row='0'>—</span> <span class='nz-of'>of <span class='nz-num dash-skeleton' data-draw='tr-bottom-n' data-source='trend' data-field='n_bottom_half' data-row='0'>—</span></span></p>
-    <p class='nz-finding'>countries ranked in the bottom half in 2015 score higher in 2026</p>
-    <p class='nz-tile-note'>Top half: <b class='nz-num dash-skeleton' data-draw='tr-top-higher' data-source='trend' data-field='higher_top_half' data-row='0'>—</b> of <span class='nz-num dash-skeleton' data-draw='tr-top-n' data-source='trend' data-field='n_top_half' data-row='0'>—</span>. Countries that started behind are catching up.</p>
-  </div>
-  <div class='nz-card' id='finding-ranks'>
-    <p class='nz-tile-value'><span class='nz-big dash-skeleton' data-draw='sum-moved10' data-source='summary' data-field='moved10' data-row='0'>—</span> <span class='nz-of'>of <span class='nz-num' data-draw='sum-n' data-source='summary' data-field='n' data-row='0'>—</span></span></p>
-    <p class='nz-finding'>countries moved ten or more places</p>
-    <p class='nz-tile-note'><span class='nz-num dash-skeleton' data-draw='lead-country' data-source='nesni_wha' data-field='country' data-where='rank_wha_2026=1'>—</span> rose from rank <span class='nz-num dash-skeleton' data-draw='lead-2015' data-source='nesni_wha' data-field='rank_wha_2015' data-where='rank_wha_2026=1'>—</span> to <span class='nz-num dash-skeleton' data-draw='lead-2019' data-source='nesni_wha' data-field='rank_wha_2019' data-where='rank_wha_2026=1'>—</span> to 1</p>
   </div>
 </section>
 
