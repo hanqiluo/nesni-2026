@@ -56,10 +56,10 @@
       show(evt, title, lines) {
         t.replaceChildren(
           NZ.h('div', 'nz-tip-title', title),
-          ...lines.map(([k, v, mark]) => {
+          ...lines.map(([k, v, mark, note]) => {
             if (v == null) return NZ.h('div', mark || 'nz-tip-head', k);
             const row = NZ.h('div', 'nz-tip-row' + (mark ? ' ' + mark : ''));
-            row.append(NZ.h('span', '', k), NZ.h('b', '', v));
+            row.append(NZ.h('span', '', k), ...(note ? [NZ.h('i', '', note)] : []), NZ.h('b', '', v));
             return row;
           })
         );
@@ -127,31 +127,42 @@
   });
 
   dash.calc('indicator_summary', {
-    title: 'Six indicators: median and interquartile range by edition',
-    description: 'Median and 25th to 75th percentile of each indicator across the countries compared, using the values each edition used. Improved is the number of countries with a better value in the 2026 edition than in the 2015 edition.',
-    inputs: ['nesni_wha'],
-    fn: (countries) => {
+    title: 'Indicators: median and interquartile range by edition',
+    description: 'Median and 25th to 75th percentile of each indicator across the countries with all three editions, using the values each edition used. The first six rows are the indicators of NeSNI-WHA; the last four are the additional indicators of NeSNI-DB and NeSNI-NCD. back_2015 and back_2019 mark the editions where the value is back-calculated: the edition did not use the indicator, and the value is the WHO estimate for 2010 or 2016. Improved is the number of countries with a better value in the 2026 edition than in the 2015 edition.',
+    inputs: ['nesni_wha', 'nesni_backcalc'],
+    fn: (wha, backcalc) => {
       const quantile = (values, p) => {
         const s = values.slice().sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i);
         return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
       };
       const round1 = (v) => Math.round(v * 10) / 10;
-      const labels = {stunting: 'Stunting, children under 5', wasting: 'Wasting, children under 5', overweight: 'Overweight, children under 5', anemia: 'Anemia, women 15 to 49 years', lbw: 'Low birthweight', ebf: 'Exclusive breastfeeding, 0 to 5 months'};
-      return Object.keys(labels).map((indicator) => {
-        const row = {indicator, label: labels[indicator]};
+      // back: the editions in which the indicator is back-calculated.
+      const summary = (countries, indicator, label, version, back) => {
+        const row = {indicator, label, version, n: countries.length};
         for (const year of [2015, 2019, 2026]) {
           const values = countries.map((r) => Number(r[indicator + '_' + year]));
-          row['median_' + year] = round1(quantile(values, 0.5));
-          row['q1_' + year] = round1(quantile(values, 0.25));
-          row['q3_' + year] = round1(quantile(values, 0.75));
+          for (const [key, p] of [['median', 0.5], ['q1', 0.25], ['q3', 0.75]]) row[key + '_' + year] = round1(quantile(values, p));
           row['iqr_' + year] = row['q1_' + year].toFixed(1) + ' to ' + row['q3_' + year].toFixed(1);
+          row['back_' + year] = back.includes(year);
         }
         row.change = round1(row.median_2026 - row.median_2015);
-        const better = (r) => (indicator === 'ebf' ? Number(r.ebf_2026) > Number(r.ebf_2015) : Number(r[indicator + '_2026']) < Number(r[indicator + '_2015']));
-        row.improved = countries.filter(better).length;
-        row.n = countries.length;
+        // Lower is better, except for exclusive breastfeeding.
+        const better = indicator === 'ebf' ? 1 : -1;
+        row.improved = countries.filter((r) => (Number(r[indicator + '_2026']) - Number(r[indicator + '_2015'])) * better > 0).length;
         return row;
-      });
+      };
+      return [
+        summary(wha, 'stunting', 'Stunting, children under 5', 'NeSNI-WHA', []),
+        summary(wha, 'wasting', 'Wasting, children under 5', 'NeSNI-WHA', []),
+        summary(wha, 'overweight', 'Overweight, children under 5', 'NeSNI-WHA', []),
+        summary(wha, 'anemia', 'Anemia, women 15 to 49 years', 'NeSNI-WHA', []),
+        summary(wha, 'lbw', 'Low birthweight', 'NeSNI-WHA', []),
+        summary(wha, 'ebf', 'Exclusive breastfeeding, 0 to 5 months', 'NeSNI-WHA', []),
+        summary(backcalc, 'female_overweight', 'Overweight, women 18 and older', 'NeSNI-DB', [2015]),
+        summary(backcalc, 'adult_overweight', 'Overweight, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
+        summary(backcalc, 'diabetes', 'Diabetes, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
+        summary(backcalc, 'hypertension', 'Hypertension, adults 30 to 79', 'NeSNI-NCD', [2015, 2019]),
+      ];
     },
   });
 
@@ -173,36 +184,6 @@
         row.change_label = row.change > 0 ? 'Improved by ' + row.change : row.change < 0 ? 'Worsened by ' + -row.change : 'No change';
         return row;
       });
-    },
-  });
-
-  dash.calc('extra_indicator_summary', {
-    title: 'Additional indicators: median and interquartile range by edition',
-    description: 'Median and 25th to 75th percentile of the indicators used only in NeSNI-DB or NeSNI-NCD, across the countries with all three editions. back_2015 and back_2019 mark the editions where the value is back-calculated: the edition did not use the indicator, and the value is the WHO estimate for 2010 or 2016.',
-    inputs: ['nesni_backcalc'],
-    fn: (countries) => {
-      const quantile = (values, p) => {
-        const s = values.slice().sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i);
-        return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
-      };
-      const round1 = (v) => Math.round(v * 10) / 10;
-      // back: the editions in which the indicator is back-calculated.
-      const summary = (indicator, label, version, back) => {
-        const row = {indicator, label, version, n: countries.length};
-        for (const year of [2015, 2019, 2026]) {
-          const values = countries.map((r) => Number(r[indicator + '_' + year]));
-          for (const [key, p] of [['median', 0.5], ['q1', 0.25], ['q3', 0.75]]) row[key + '_' + year] = round1(quantile(values, p));
-          row['iqr_' + year] = row['q1_' + year].toFixed(1) + ' to ' + row['q3_' + year].toFixed(1);
-          row['back_' + year] = back.includes(year);
-        }
-        return row;
-      };
-      return [
-        summary('female_overweight', 'Overweight, women 18 and older', 'NeSNI-DB', [2015]),
-        summary('adult_overweight', 'Overweight, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
-        summary('diabetes', 'Diabetes, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
-        summary('hypertension', 'Hypertension, adults 30 to 79', 'NeSNI-NCD', [2015, 2019]),
-      ];
     },
   });
 
@@ -307,7 +288,7 @@
 
   dash.calc('trend', {
     title: 'General trend in scores',
-    description: 'Summary of the scores in the country table: how many countries score higher or lower in a later edition, the median and quartiles in each edition, the median gain of countries in the lower and upper half of the 2015 ranking, and how many of the six indicators improved at the median between 2015 and 2026, with the name and the 2015 and 2026 medians of any that did not.',
+    description: 'Summary of the scores in the country table: how many countries score higher or lower in a later edition, the median and quartiles in each edition, the median score gain, to one decimal, of the countries in the bottom and top half of the 2015 ranking, and how many of the six indicators improved at the median between 2015 and 2026, with the name and the 2015 and 2026 medians of any that did not.',
     inputs: ['nesni_wha'],
     fn: (countries) => {
       const IND = ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf'], YEARS = [2015, 2019, 2026];
@@ -325,7 +306,7 @@
         row['q1_' + y] = round2(quantile(v, 0.25));
         row['q3_' + y] = round2(quantile(v, 0.75));
       }
-      const gain = (inHalf) => round2(quantile(scored.filter(inHalf).map((c) => c[2026] - c[2015]), 0.5));
+      const gain = (inHalf) => Math.round(quantile(scored.filter(inHalf).map((c) => c[2026] - c[2015]), 0.5) * 10) / 10;
       row.gain_lower_half = gain((c) => c.rank > countries.length / 2);
       row.gain_upper_half = gain((c) => c.rank <= countries.length / 2);
       const names = {stunting: 'Stunting', wasting: 'Wasting', overweight: 'Childhood overweight', anemia: 'Anemia', lbw: 'Low birthweight', ebf: 'Exclusive breastfeeding'};
@@ -360,6 +341,6 @@
     NZ.text(kind + '-to', 'extremes', (rows) => row(rows)?.rank_2026);
   }
   for (const [name, field] of [['tr-higher', 'higher'], ['tr-lower', 'lower'], ['tr-higher-a', 'higher_2015_2019'], ['tr-higher-b', 'higher_2019_2026'], ['tr-ind', 'indicators_improved'], ['tr-ind-all', 'indicators'], ['tr-not-improved', 'not_improved'], ['tr-not-improved-medians', 'not_improved_medians']]) NZ.text(name, 'trend', (rows) => rows[0]?.[field]);
-  for (const [name, field] of [['tr-gain-low', 'gain_lower_half'], ['tr-gain-high', 'gain_upper_half']]) NZ.text(name, 'trend', (rows) => (rows[0] ? (rows[0][field] > 0 ? '+' : '') + rows[0][field].toFixed(2) : null));
+  for (const [name, field] of [['tr-gain-low', 'gain_lower_half'], ['tr-gain-high', 'gain_upper_half']]) NZ.text(name, 'trend', (rows) => (rows[0] ? (rows[0][field] > 0 ? '+' : '') + rows[0][field].toFixed(1) : null));
   for (const indicator of ['stunting', 'ebf', 'lbw']) NZ.text('imp-' + indicator, 'indicator_summary', (rows) => rows.find((r) => r.indicator === indicator)?.improved);
 })();

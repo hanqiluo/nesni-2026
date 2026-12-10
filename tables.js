@@ -64,11 +64,15 @@
     el.replaceChildren(...rows.map((r) => tr(r.id, [[r.name], [r.indicators, plain, 'text'], [r.editions, plain, 'l'], [r.n], [r.score_range]])));
   });
 
-  dash.draw('tbl-indicators', (el) => {
+  // Table 2: the six NeSNI-WHA indicators, then the additional ones. A back-calculated median carries the class back.
+  const indicators = (additional) => (el) => {
     const rows = NZ.rows(el, 'indicator_summary');
     if (!rows) return;
-    el.replaceChildren(...rows.map((r) => tr(r.indicator, fields(el).map((field) => (/^median_/.test(field) ? [r[field], fixed(1)] : /^iqr_/.test(field) ? [r[field], plain, 'muted'] : field === 'change' ? [r.change, (v) => (v > 0 ? '+' : '') + v.toFixed(1)] : [r[field]])))));
-  });
+    const cell = (r, field) => (/^median_/.test(field) ? [r[field], fixed(1), r['back_' + field.slice(7)] ? 'back' : ''] : /^iqr_/.test(field) ? [r[field], plain, 'muted'] : field === 'change' ? [r.change, (v) => (v > 0 ? '+' : '') + v.toFixed(1)] : [r[field]]);
+    el.replaceChildren(...rows.filter((r) => (r.version !== 'NeSNI-WHA') === additional).map((r) => tr(r.indicator, fields(el).map((field) => cell(r, field)))));
+  };
+  dash.draw('tbl-indicators', indicators(false));
+  dash.draw('tbl-indicators-extra', indicators(true));
 
   dash.draw('tbl-regions', (el) => {
     const rows = NZ.rows(el, 'region_summary');

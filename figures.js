@@ -4,13 +4,27 @@
   const score = (r, year) => Number(r['wha_' + year]).toFixed(2);
   const editionLines = (r) => YEARS.map((year) => [String(year), 'rank ' + rank(r, year) + ' · score ' + score(r, year)]);
   const ticksFor = (n) => [1, 20, 40, 60, 80, 100, 120, 140, 160].filter((t) => t <= n);
-  // What moved a rank: for each indicator, whether the country gained or lost on the others, largest gain first.
+  // What moved a rank. Each indicator is marked by its own change (improved or worsened; lower is better, except for breastfeeding)
+  // and listed under its effect on the rank, which follows the change relative to other countries. The main reason comes first.
   const WHY = [['stunting', 'Stunting'], ['wasting', 'Wasting'], ['overweight', 'Child overweight'], ['anemia', 'Anemia'], ['lbw', 'Low birthweight'], ['ebf', 'Breastfeeding']];
+  const EFFECT = {up: 'Raised the rank', down: 'Lowered the rank', same: 'Little effect on the rank'};
   const reasons = (r, change) => {
     if (r.why_stunting == null) return [];
-    const list = WHY.map(([k, label]) => ({label, gain: Number(r['why_' + k]), values: Number(r[k + '_2015']).toFixed(1) + '% → ' + Number(r[k + '_2026']).toFixed(1) + '%'}));
+    const list = WHY.map(([k, label]) => {
+      const from = Number(r[k + '_2015']).toFixed(1), to = Number(r[k + '_2026']).toFixed(1), gain = Number(r['why_' + k]);
+      const rose = Number(to) > Number(from), word = to === from ? 'no change' : rose === (k === 'ebf') ? 'improved' : 'worsened';
+      const mark = to === from ? 'flat' : (word === 'improved' ? 'good' : 'bad') + (rose ? ' rise' : ' fall');
+      return {label, gain, effect: Math.abs(gain) < 0.02 ? 'same' : NZ.dir(gain), values: from + '% → ' + to + '%', word, mark};
+    });
     list.sort((a, b) => (change < 0 ? a.gain - b.gain : b.gain - a.gain));
-    return [['What moved the rank, 2015 to 2026'], ...list.map((w) => [w.label, w.values, Math.abs(w.gain) < 0.02 ? 'same' : NZ.dir(w.gain)]), ['▲ gained on other countries · ▼ fell behind', null, 'nz-tip-key']];
+    const lines = [];
+    list.forEach((w, i) => {
+      if (!i || w.effect !== list[i - 1].effect) lines.push([EFFECT[w.effect], null, i ? 'nz-tip-sub' : 'nz-tip-head']);
+      lines.push([w.label, w.values, w.mark, w.word]);
+    });
+    // An indicator can improve and still lower the rank, or worsen and still raise it.
+    if (list.some((w) => (w.effect === 'down' && w.word === 'improved') || (w.effect === 'up' && w.word === 'worsened'))) lines.push(['The rank follows the change relative to other countries.', null, 'nz-tip-key']);
+    return lines;
   };
   const describe = (r, change) => [...editionLines(r), ['2015 to 2026', NZ.places(change)], ...reasons(r, change)];
 
@@ -387,5 +401,5 @@
     svg.addEventListener('pointerleave', () => tip.hide());
   };
   for (const name of ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf']) dash.draw('ind-' + name, indicator('indicator_summary', name));
-  for (const name of ['female_overweight', 'adult_overweight', 'diabetes', 'hypertension']) dash.draw('ind-' + name.replace('_', '-'), indicator('extra_indicator_summary', name));
+  for (const name of ['female_overweight', 'adult_overweight', 'diabetes', 'hypertension']) dash.draw('ind-' + name.replace('_', '-'), indicator('indicator_summary', name));
 })();
