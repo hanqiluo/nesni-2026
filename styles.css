@@ -23,6 +23,13 @@
 .nz-tip-row.down span::before { content: '▼'; color: var(--nz-down); }
 .nz-tip-row.same span::before { content: '•'; font-size: 11px; vertical-align: 0; color: var(--cds-chart-muted); }
 .nz-section { margin-bottom: 36px; }
+.nz-head.tight { margin-bottom: 10px; }
+.nz-points { margin: 0 0 14px; padding-left: 18px; color: var(--color-fg-muted); max-width: 86ch; }
+.nz-points li { margin-bottom: 3px; }
+.nz-points li::marker { color: var(--cds-chart-muted); }
+.nz-points b, .nz-details li b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.nz-points.nz-foot { margin: 12px 0 0; }
+.nz-note .nz-points, .nz-section > .nz-points:only-child { margin: 4px 0 0; }
 .nz-kicker { font-size: var(--cds-font-size-caption); letter-spacing: .07em; text-transform: uppercase; color: var(--color-fg-muted); }
 .nz-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); line-height: 1.3; margin: 2px 0 6px; }
 .nz-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 2px; }
