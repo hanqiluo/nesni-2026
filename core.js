@@ -288,7 +288,7 @@
 
   dash.calc('trend', {
     title: 'General trend in scores',
-    description: 'Summary of the scores in the country table: how many countries score higher or lower in a later edition, the median and quartiles in each edition, the median score gain, to one decimal, of the countries in the bottom and top half of the 2015 ranking, and how many of the six indicators improved at the median between 2015 and 2026, with the name and the 2015 and 2026 medians of any that did not.',
+    description: 'Summary of the scores in the country table: how many countries score higher or lower in a later edition, the median and quartiles in each edition, how many countries in the bottom and top half of the 2015 ranking score higher in 2026, and how many of the six indicators improved at the median between 2015 and 2026, with the name and the 2015 and 2026 medians of any that did not.',
     inputs: ['nesni_wha'],
     fn: (countries) => {
       const IND = ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf'], YEARS = [2015, 2019, 2026];
@@ -306,9 +306,10 @@
         row['q1_' + y] = round2(quantile(v, 0.25));
         row['q3_' + y] = round2(quantile(v, 0.75));
       }
-      const gain = (inHalf) => Math.round(quantile(scored.filter(inHalf).map((c) => c[2026] - c[2015]), 0.5) * 10) / 10;
-      row.gain_lower_half = gain((c) => c.rank > countries.length / 2);
-      row.gain_upper_half = gain((c) => c.rank <= countries.length / 2);
+      // The two halves of the 2015 ranking: how many countries in each score higher in 2026.
+      const bottom = scored.filter((c) => c.rank > countries.length / 2), top = scored.filter((c) => c.rank <= countries.length / 2);
+      const rose = (half) => half.filter((c) => c[2026] > c[2015]).length;
+      Object.assign(row, {n_bottom_half: bottom.length, higher_bottom_half: rose(bottom), n_top_half: top.length, higher_top_half: rose(top)});
       const names = {stunting: 'Stunting', wasting: 'Wasting', overweight: 'Childhood overweight', anemia: 'Anemia', lbw: 'Low birthweight', ebf: 'Exclusive breastfeeding'};
       const med = (k, y) => quantile(countries.map((r) => Number(r[k + '_' + y])), 0.5);
       const worse = IND.filter((k) => (k === 'ebf' ? med(k, 2026) <= med(k, 2015) : med(k, 2026) >= med(k, 2015)));
@@ -341,6 +342,6 @@
     NZ.text(kind + '-to', 'extremes', (rows) => row(rows)?.rank_2026);
   }
   for (const [name, field] of [['tr-higher', 'higher'], ['tr-lower', 'lower'], ['tr-higher-a', 'higher_2015_2019'], ['tr-higher-b', 'higher_2019_2026'], ['tr-ind', 'indicators_improved'], ['tr-ind-all', 'indicators'], ['tr-not-improved', 'not_improved'], ['tr-not-improved-medians', 'not_improved_medians']]) NZ.text(name, 'trend', (rows) => rows[0]?.[field]);
-  for (const [name, field] of [['tr-gain-low', 'gain_lower_half'], ['tr-gain-high', 'gain_upper_half']]) NZ.text(name, 'trend', (rows) => (rows[0] ? (rows[0][field] > 0 ? '+' : '') + rows[0][field].toFixed(1) : null));
+  for (const [name, field] of [['tr-bottom-higher', 'higher_bottom_half'], ['tr-bottom-n', 'n_bottom_half'], ['tr-top-higher', 'higher_top_half'], ['tr-top-n', 'n_top_half']]) NZ.text(name, 'trend', (rows) => rows[0]?.[field]);
   for (const indicator of ['stunting', 'ebf', 'lbw']) NZ.text('imp-' + indicator, 'indicator_summary', (rows) => rows.find((r) => r.indicator === indicator)?.improved);
 })();
