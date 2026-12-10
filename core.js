@@ -176,6 +176,35 @@
     },
   });
 
+  dash.calc('extra_indicator_summary', {
+    title: 'Additional indicators: median and interquartile range by edition',
+    description: 'Median and 25th to 75th percentile of the indicators used only in NeSNI-DB or NeSNI-NCD, across the countries of that version, for each edition that used the indicator. Editions without the indicator are empty.',
+    inputs: ['nesni_db', 'nesni_ncd'],
+    fn: (db, ncd) => {
+      const quantile = (values, p) => {
+        const s = values.slice().sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i);
+        return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
+      };
+      const round1 = (v) => Math.round(v * 10) / 10;
+      // fields: the column that holds the indicator in each edition that used it.
+      const summary = (indicator, label, version, countries, fields) => {
+        const row = {indicator, label, version, n: countries.length};
+        for (const year of [2015, 2019, 2026]) {
+          const values = fields[year] ? countries.map((r) => Number(r[fields[year]])) : null;
+          for (const [key, p] of [['median', 0.5], ['q1', 0.25], ['q3', 0.75]]) row[key + '_' + year] = values ? round1(quantile(values, p)) : null;
+          row['iqr_' + year] = values ? row['q1_' + year].toFixed(1) + ' to ' + row['q3_' + year].toFixed(1) : null;
+        }
+        return row;
+      };
+      return [
+        summary('female_overweight', 'Overweight, women 18 and older', 'NeSNI-DB', db, {2019: 'female_overweight_2019', 2026: 'female_overweight_2026'}),
+        summary('adult_overweight', 'Overweight, adults 18 and older', 'NeSNI-NCD', ncd, {2026: 'adult_overweight'}),
+        summary('diabetes', 'Diabetes, adults 18 and older', 'NeSNI-NCD', ncd, {2026: 'diabetes'}),
+        summary('hypertension', 'Hypertension, adults 30 to 79', 'NeSNI-NCD', ncd, {2026: 'hypertension'}),
+      ];
+    },
+  });
+
   dash.calc('index_overview', {
     title: 'Three versions of the index',
     description: 'The indicators, editions, number of countries and score range of NeSNI-WHA, NeSNI-DB and NeSNI-NCD. Countries are those with a score in every edition of that version.',

@@ -348,23 +348,30 @@
   dash.draw('fig-ver-b', versions('wha', 'ncd'));
   dash.draw('fig-ver-c', versions('db', 'ncd'));
 
-  // Indicators: median and interquartile range of one indicator in each edition.
-  const indicator = (name) => (el) => {
-    const rows = NZ.rows(el, 'indicator_summary');
+  // Indicators: median and interquartile range of one indicator in each edition that used it.
+  const indicator = (source, name) => (el) => {
+    const rows = NZ.rows(el, source);
     if (!rows) return;
     const row = rows.find((r) => r.indicator === name);
     if (!row) return el.replaceChildren(NZ.h('p', 'nz-msg', '—'));
     const W = Math.max(180, el.clientWidth), H = 164, base = H - 24;
-    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${row.label}: median ${YEARS.map((year) => row['median_' + year] + '% in ' + year).join(', ')}.`});
+    const years = YEARS.filter((year) => row['median_' + year] != null);
+    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${row.label}: median ${years.map((year) => row['median_' + year] + '% in ' + year).join(', ')}.`});
     el.replaceChildren(svg);
     const tip = NZ.tip(el);
-    const x = NZ.lin(YEARS[0], YEARS[2], 28, W - 28);
-    const y = NZ.lin(0, Math.max(...YEARS.map((year) => row['q3_' + year])) * 1.12, base, 20);
-    const at = (key) => YEARS.map((year) => x(year) + ',' + y(row[key + '_' + year]));
+    // A single edition sits in the middle of the panel; two or three spread over its width.
+    const x = years.length > 1 ? NZ.lin(years[0], years[years.length - 1], 28, W - 28) : () => W / 2;
+    const y = NZ.lin(0, Math.max(...years.map((year) => row['q3_' + year])) * 1.12, base, 20);
+    const at = (key) => years.map((year) => x(year) + ',' + y(row[key + '_' + year]));
     svg.append(s('line', {class: 'nz-axis', x1: 8, x2: W - 8, y1: base, y2: base}));
-    svg.append(s('polygon', {class: 'nz-band c3', points: [...at('q3'), ...at('q1').reverse()].join(' ')}));
-    svg.append(s('polyline', {class: 'nz-line hot c3', points: at('median').join(' ')}));
-    for (const year of YEARS) {
+    if (years.length > 1) {
+      svg.append(s('polygon', {class: 'nz-band c3', points: [...at('q3'), ...at('q1').reverse()].join(' ')}));
+      svg.append(s('polyline', {class: 'nz-line hot c3', points: at('median').join(' ')}));
+    } else {
+      const top = y(row['q3_' + years[0]]);
+      svg.append(s('rect', {class: 'nz-band c3', x: W / 2 - 14, width: 28, y: top, height: y(row['q1_' + years[0]]) - top, rx: 4}));
+    }
+    for (const year of years) {
       const cx = x(year), cy = y(row['median_' + year]);
       svg.append(s('circle', {class: 'nz-pt c3', cx, cy, r: 4.5, style: 'stroke-width:2'}));
       svg.append(s('text', {class: 'strong halo', x: cx, y: cy - 10, 'text-anchor': 'middle', style: 'font-size:12px'}, row['median_' + year].toFixed(1)));
@@ -372,10 +379,11 @@
     }
     svg.addEventListener('pointermove', (evt) => {
       const box = svg.getBoundingClientRect(), px = ((evt.clientX - box.left) * W) / box.width;
-      const year = YEARS.reduce((best, v) => (Math.abs(x(v) - px) < Math.abs(x(best) - px) ? v : best));
-      tip.show(evt, year + ' edition', [['Median', row['median_' + year].toFixed(1) + '%'], ['25th to 75th percentile', row['iqr_' + year] + '%']]);
+      const year = years.reduce((best, v) => (Math.abs(x(v) - px) < Math.abs(x(best) - px) ? v : best));
+      tip.show(evt, year + ' edition', [['Median', row['median_' + year].toFixed(1) + '%'], ['25th to 75th percentile', row['iqr_' + year] + '%'], ['Countries', row.n]]);
     });
     svg.addEventListener('pointerleave', () => tip.hide());
   };
-  for (const name of ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf']) dash.draw('ind-' + name, indicator(name));
+  for (const name of ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf']) dash.draw('ind-' + name, indicator('indicator_summary', name));
+  for (const name of ['female_overweight', 'adult_overweight', 'diabetes', 'hypertension']) dash.draw('ind-' + name.replace('_', '-'), indicator('extra_indicator_summary', name));
 })();
