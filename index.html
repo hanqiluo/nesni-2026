@@ -46,8 +46,9 @@
     <li><b>Indicators:</b> stunting, wasting and overweight in children under 5; anemia in women 15 to 49; low birthweight; exclusive breastfeeding.</li>
     <li><b>Editions:</b> 2015 (Webb et al.), 2019 data (Luo et al., 2020) and this 2026 update.</li>
     <li><b>Countries:</b> the <span class='nz-num' data-draw='sum-n' data-source='summary' data-field='n' data-row='0'>—</span> of <span class='nz-num' data-draw='sum-orig' data-source='summary' data-field='n_original' data-row='0'>—</span> original countries with a score in all three editions.</li>
-    <li><b>Scores over time:</b> each indicator is scaled across all three editions, so scores can be compared over time.</li>
+    <li><b>One scale:</b> each indicator is scaled across all three editions together, so scores can be compared over time. Ranks follow these scores.</li>
     <li><b>Caution:</b> data sources changed between editions (Table 1), so part of the change is not real change.</li>
+    <li><b>Other versions:</b> NeSNI-DB (double burden) and NeSNI-NCD (adult overweight, diabetes and hypertension) are in Part 5.</li>
   </ul>
 </section>
 
@@ -153,7 +154,7 @@
       <tbody data-draw='tbl-bottom10'></tbody>
     </table>
   </div>
-  <p class='nz-foot'>Score range: 0 to 6. Scores are scaled within each edition, so compare ranks, not scores, across editions.</p>
+  <p class='nz-foot'>Score range: 0 to 6, on one scale for all three editions.</p>
 </section>
 
 <section class='nz-section nz-card' id='table5'>
@@ -273,10 +274,9 @@
   <ul class='nz-points'>
     <li>Select a heading to sort. A positive change in rank is a move up.</li>
     <li>Score: 0 to 6, on one scale for all three editions, so it can be compared over time.</li>
-    <li>Ranks come from the scale of each edition (Table 4), so rank and score order can differ slightly.</li>
   </ul>
   <div class='nz-tablewrap scroll'>
-    <table class='nz-table' id='table6-grid' data-source='country_scores' data-row-key='iso_code'>
+    <table class='nz-table' id='table6-grid' data-source='nesni_wha' data-row-key='iso_code'>
       <thead>
         <tr><th class='grp' colspan='2'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>Change in rank</th><th class='grp' colspan='3'>Score</th></tr>
         <tr>
@@ -288,12 +288,160 @@
           <th data-field='rank_change_2015_2019' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_change_2015_2019'>2015–19</button></th>
           <th data-field='rank_change_2019_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_change_2019_2026'>2019–26</button></th>
           <th data-field='rank_change_2015_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_change_2015_2026'>2015–26</button></th>
-          <th data-field='cs_2015' aria-sort='none'><button type='button' class='nz-sort' data-sort='cs_2015'>2015</button></th>
-          <th data-field='cs_2019' aria-sort='none'><button type='button' class='nz-sort' data-sort='cs_2019'>2019</button></th>
-          <th data-field='cs_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='cs_2026'>2026</button></th>
+          <th data-field='wha_2015' aria-sort='none'><button type='button' class='nz-sort' data-sort='wha_2015'>2015</button></th>
+          <th data-field='wha_2019' aria-sort='none'><button type='button' class='nz-sort' data-sort='wha_2019'>2019</button></th>
+          <th data-field='wha_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='wha_2026'>2026</button></th>
         </tr>
       </thead>
       <tbody data-draw='tbl-all'></tbody>
+    </table>
+  </div>
+</section>
+
+<h2 class='nz-part' id='part-versions'>Part 5 · Double burden and NCD versions</h2>
+
+<section class='nz-section nz-card' id='table7'>
+  <p class='nz-kicker'>Table 7</p>
+  <h2 class='nz-h2'>Three versions of the index</h2>
+  <div class='nz-tablewrap'>
+    <table class='nz-table' data-source='index_overview' data-row-key='id'>
+      <thead><tr><th data-field='name'>Version</th><th class='l' data-field='indicators'>Indicators</th><th class='l' data-field='editions'>Editions</th><th data-field='n'>Countries</th><th data-field='score_range'>Score</th></tr></thead>
+      <tbody data-draw='tbl-overview'></tbody>
+    </table>
+  </div>
+  <ul class='nz-points nz-foot'>
+    <li><b>NeSNI-DB</b> (double burden): undernutrition and overweight in adult women in one score.</li>
+    <li><b>NeSNI-NCD:</b> adds diet-related disease in adults. Without low birthweight and exclusive breastfeeding it covers more countries, including high-income ones. The name is a working name.</li>
+    <li>Countries: those with a score in every edition of that version.</li>
+  </ul>
+</section>
+
+<section class='nz-section nz-card' id='table8'>
+  <p class='nz-kicker'>Table 8</p>
+  <h2 class='nz-h2'>NeSNI-DB: ten highest and ten lowest ranks in 2026, with 2019</h2>
+  <div class='nz-tablewrap'>
+    <table class='nz-table fit' data-source='nesni_db' data-row-key='iso_code'>
+      <thead>
+        <tr><th class='grp'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='2'>NeSNI-DB score</th><th class='grp' colspan='2'>Overweight in adult women, %</th></tr>
+        <tr><th data-field='country'>Country</th><th data-field='rank_db_2019'>2019</th><th data-field='rank_db_2026'>2026</th><th data-field='rank_change_2019_2026'>Change</th><th data-field='db_2019'>2019</th><th data-field='db_2026'>2026</th><th data-field='female_overweight_2019'>2019</th><th data-field='female_overweight_2026'>2026</th></tr>
+      </thead>
+      <tbody class='band'><tr><th colspan='8'>Ten highest ranks in 2026</th></tr></tbody>
+      <tbody data-draw='tbl-db-top10'></tbody>
+      <tbody class='band'><tr><th colspan='8'>Ten lowest ranks in 2026</th></tr></tbody>
+      <tbody data-draw='tbl-db-bottom10'></tbody>
+    </table>
+  </div>
+  <ul class='nz-points nz-foot'>
+    <li>Ranks are among the <span class='nz-num' data-draw='n-db' data-source='index_overview' data-field='n' data-where='id=db'>—</span> countries in both editions. A positive change is a move up.</li>
+    <li>Score range: 0 to 7, on one scale for both editions.</li>
+  </ul>
+</section>
+
+<section class='nz-section nz-card' id='fig5'>
+  <p class='nz-kicker'>Figure 5</p>
+  <h2 class='nz-h2'>NeSNI-DB: rank in 2019 against rank in 2026</h2>
+  <ul class='nz-points'>
+    <li>One dot per country. Above the diagonal: rank improved. Below it: rank worsened.</li>
+    <li>Spearman correlation <b class='nz-num' data-draw='rho-db' data-source='rank_agreement' data-field='spearman' data-where='id=db_2019_2026'>—</b> among <span class='nz-num' data-draw='rho-db-n' data-source='rank_agreement' data-field='n' data-where='id=db_2019_2026'>—</span> countries.</li>
+    <li>As with NeSNI-WHA, part of the change comes from new data sources.</li>
+  </ul>
+  <div class='nz-split'>
+    <div id='fig5-plot'>
+      <ul class='nz-legend' id='fig5-legend'>
+        <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt up' cx='7' cy='7' r='4'/></svg>Rank improved</li>
+        <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt down' cx='7' cy='7' r='4'/></svg>Rank worsened</li>
+        <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='4'/></svg>Same rank</li>
+      </ul>
+      <div class='nz-chart dash-skeleton' data-draw='fig-db-agree' data-source='nesni_db'></div>
+    </div>
+    <div class='nz-tablewrap' id='fig5-movers'>
+      <table class='nz-table fit' data-source='nesni_db' data-row-key='iso_code'>
+        <thead><tr><th data-field='country'>Country</th><th data-field='rank_db_2019'>2019</th><th data-field='rank_db_2026'>2026</th><th data-field='rank_change_2019_2026'>Change</th></tr></thead>
+        <tbody class='band'><tr><th colspan='4'>Five largest climbs</th></tr></tbody>
+        <tbody data-draw='tbl-db-climbs'></tbody>
+        <tbody class='band'><tr><th colspan='4'>Five largest falls</th></tr></tbody>
+        <tbody data-draw='tbl-db-falls'></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class='nz-section nz-card' id='table9'>
+  <p class='nz-kicker'>Table 9</p>
+  <h2 class='nz-h2'>NeSNI-NCD: ten highest and ten lowest ranks in 2026</h2>
+  <div class='nz-tablewrap'>
+    <table class='nz-table fit' data-source='nesni_ncd' data-row-key='iso_code'>
+      <thead>
+        <tr><th class='grp' colspan='4'></th><th class='grp' colspan='3'>Adults, %</th></tr>
+        <tr><th data-field='country'>Country</th><th class='l' data-field='un_region'>UN region</th><th data-field='rank_ncd_2026'>Rank</th><th data-field='ncd_2026'>Score</th><th data-field='adult_overweight'>Overweight</th><th data-field='diabetes'>Diabetes</th><th data-field='hypertension'>Hypertension</th></tr>
+      </thead>
+      <tbody class='band'><tr><th colspan='7'>Ten highest ranks</th></tr></tbody>
+      <tbody data-draw='tbl-ncd-top10'></tbody>
+      <tbody class='band'><tr><th colspan='7'>Ten lowest ranks</th></tr></tbody>
+      <tbody data-draw='tbl-ncd-bottom10'></tbody>
+    </table>
+  </div>
+  <ul class='nz-points nz-foot'>
+    <li>Ranks are among the <span class='nz-num' data-draw='n-ncd' data-source='index_overview' data-field='n' data-where='id=ncd'>—</span> countries with all seven indicators. Score range: 0 to 7.</li>
+    <li>Adult overweight: 18 years and older, 2024. Diabetes: 18 years and older, 2022. Hypertension: 30 to 79 years, 2019. All are age-standardized WHO estimates.</li>
+  </ul>
+</section>
+
+<section class='nz-section nz-card' id='fig6'>
+  <p class='nz-kicker'>Figure 6</p>
+  <h2 class='nz-h2'>Rank agreement between the three versions, 2026</h2>
+  <ul class='nz-points'>
+    <li>One dot per country, for the <span class='nz-num' data-draw='ver-n' data-source='version_agreement' data-field='n' data-row='0'>—</span> countries in all three versions, ranked among themselves.</li>
+    <li>Above the diagonal: the country ranks higher in the second version. Below it: lower.</li>
+    <li>The lower the correlation, the more the two versions disagree.</li>
+  </ul>
+  <ul class='nz-legend' id='fig6-legend'>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt up' cx='7' cy='7' r='4'/></svg>Higher in the second version</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt down' cx='7' cy='7' r='4'/></svg>Lower in the second version</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='4'/></svg>Same rank</li>
+  </ul>
+  <div class='nz-three'>
+    <div id='fig6-a'>
+      <h3 class='nz-h3'>NeSNI-WHA vs NeSNI-DB</h3>
+      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-wha-db' data-source='version_agreement' data-field='spearman' data-where='id=wha_db'>—</b></p>
+      <div class='nz-chart dash-skeleton' data-draw='fig-ver-a' data-source='versions_2026'></div>
+    </div>
+    <div id='fig6-b'>
+      <h3 class='nz-h3'>NeSNI-WHA vs NeSNI-NCD</h3>
+      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-wha-ncd' data-source='version_agreement' data-field='spearman' data-where='id=wha_ncd'>—</b></p>
+      <div class='nz-chart dash-skeleton' data-draw='fig-ver-b' data-source='versions_2026'></div>
+    </div>
+    <div id='fig6-c'>
+      <h3 class='nz-h3'>NeSNI-DB vs NeSNI-NCD</h3>
+      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-db-ncd' data-source='version_agreement' data-field='spearman' data-where='id=db_ncd'>—</b></p>
+      <div class='nz-chart dash-skeleton' data-draw='fig-ver-c' data-source='versions_2026'></div>
+    </div>
+  </div>
+</section>
+
+<section class='nz-section nz-card' id='table10'>
+  <p class='nz-kicker'>Table 10</p>
+  <h2 class='nz-h2'>All countries: rank and score in each version, 2026</h2>
+  <ul class='nz-points'>
+    <li>Select a heading to sort. A dash means the country is not in that version.</li>
+    <li>Ranks are within each version, so they are out of a different number of countries.</li>
+  </ul>
+  <div class='nz-tablewrap scroll'>
+    <table class='nz-table' id='table10-grid' data-source='versions_2026' data-row-key='iso_code'>
+      <thead>
+        <tr><th class='grp' colspan='2'></th><th class='grp' colspan='2'>NeSNI-WHA<span class='nz-yrs'><span class='nz-num' data-draw='n-wha' data-source='index_overview' data-field='n' data-where='id=wha'>—</span> countries</span></th><th class='grp' colspan='2'>NeSNI-DB<span class='nz-yrs'><span class='nz-num' data-draw='n-db' data-source='index_overview' data-field='n' data-where='id=db'>—</span> countries</span></th><th class='grp' colspan='2'>NeSNI-NCD<span class='nz-yrs'><span class='nz-num' data-draw='n-ncd' data-source='index_overview' data-field='n' data-where='id=ncd'>—</span> countries</span></th></tr>
+        <tr>
+          <th data-field='country' aria-sort='none'><button type='button' class='nz-sort' data-sort='country'>Country</button></th>
+          <th class='l' data-field='un_region' aria-sort='none'><button type='button' class='nz-sort' data-sort='un_region'>UN region</button></th>
+          <th data-field='rank_wha_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_wha_2026'>Rank</button></th>
+          <th data-field='wha_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='wha_2026'>Score</button></th>
+          <th data-field='rank_db_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_db_2026'>Rank</button></th>
+          <th data-field='db_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='db_2026'>Score</button></th>
+          <th data-field='rank_ncd_2026' aria-sort='ascending'><button type='button' class='nz-sort' data-sort='rank_ncd_2026'>Rank</button></th>
+          <th data-field='ncd_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='ncd_2026'>Score</button></th>
+        </tr>
+      </thead>
+      <tbody data-draw='tbl-versions'></tbody>
     </table>
   </div>
 </section>
@@ -304,10 +452,10 @@
     <ul>
       <li><b>Score:</b> dimension index = (highest value − country value) / (highest value − lowest value), reversed for exclusive breastfeeding, so 1 is always best. The score is the sum of the six indices. Rank 1 is the highest score.</li>
       <li><b>Sources:</b> 2015 from Webb et al. (2015); 2019 from Luo, Zyba and Webb (2020); 2026 from the Joint Child Malnutrition Estimates, the WHO Global Health Observatory and the UNICEF infant and young child feeding database (Table 1).</li>
-      <li><b>Scores over time:</b> the summary and Table 6 scale each indicator across all three editions, so scores can be compared over time. This is not in the published papers. Ranks and Table 4 use the scale of each edition, as published.</li>
-      <li><b>Ranks:</b> 2015 and 2019 ranks are re-computed among the countries that also have a 2026 score, so they can differ from the published ranks. Equal scores share a rank.</li>
+      <li><b>Scale:</b> the highest and lowest values are taken across all three editions together, among the countries compared. The published papers scaled each edition on its own, so scores and ranks here differ slightly from the published ones.</li>
+      <li><b>Ranks:</b> among the countries with a score in all three editions. Ranks use the unrounded score, so two countries showing the same score can hold different ranks.</li>
       <li><b>What moved a rank:</b> the change, 2015 to 2026, in the dimension index of a country relative to the average country. Positive means it gained on the others, even if its own value did not improve. Changes under 0.02 are shown as held.</li>
-      <li><b>NeSNI-DB</b> (adds overweight in adult women): 2019 and 2026 only. Rank agreement is <span class='nz-num' data-draw='rho-db' data-source='rank_agreement' data-field='spearman' data-where='id=db_2019_2026'>—</span> (Spearman) among <span class='nz-num' data-draw='rho-db-n' data-source='rank_agreement' data-field='n' data-where='id=db_2019_2026'>—</span> countries.</li>
+      <li><b>NeSNI-DB and NeSNI-NCD</b> (Part 5): the same formula with seven indicators, so scores run from 0 to 7. NeSNI-DB is scaled across its two editions; NeSNI-NCD has one edition. Their ranks are among the countries of that version.</li>
     </ul>
   </details>
   <details class='nz-details' id='notes-missing'>

@@ -10,21 +10,49 @@
     return row;
   };
   const change = (v) => [Number(v), NZ.plain, 'chg ' + NZ.dir(Number(v))];
-  const sortBy = (rows, col, asc) => {
-    const text = typeof rows[0]?.[col] === 'string';
-    return rows.slice().sort((a, b) => (text ? String(a[col]).localeCompare(String(b[col])) : Number(a[col]) - Number(b[col])) * (asc ? 1 : -1) || Number(a.rank_wha_2026) - Number(b.rank_wha_2026));
+  // Empty values go last whichever way the column is sorted; ties follow the table's own ranking.
+  const sortBy = (rows, col, asc, tie) => {
+    const text = typeof rows.find((r) => r[col] != null)?.[col] === 'string';
+    const byTie = (a, b) => Number(a[tie]) - Number(b[tie]) || 0;
+    return rows.slice().sort((a, b) => {
+      if (a[col] == null || b[col] == null) return (a[col] == null) - (b[col] == null) || byTie(a, b);
+      return (text ? String(a[col]).localeCompare(String(b[col])) : Number(a[col]) - Number(b[col])) * (asc ? 1 : -1) || byTie(a, b);
+    });
   };
 
   // Cells follow the fields named in the table's own header, so header and body cannot drift apart.
   const fields = (el) => [...el.closest('table').querySelectorAll('thead th[data-field]')].map((th) => th.dataset.field);
+  const cellOf = (r, field) =>
+    /^rank_change/.test(field) ? change(r[field])
+    : /^(wha|db|ncd)_20/.test(field) ? [r[field], fixed(2)]
+    : field === 'un_region' ? [r[field], plain, 'l muted']
+    : /overweight|diabetes|hypertension/.test(field) ? [r[field], fixed(1)]
+    : [r[field]];
+  const cells = (el, r) => tr(r.iso_code, fields(el).map((field) => cellOf(r, field)));
 
-  const ranked = (pickTen) => (el) => {
-    const rows = NZ.rows(el, 'nesni_wha');
+  // Some rows of a table, in the order of one of its fields.
+  const listed = (source, order, pick) => (el) => {
+    const rows = NZ.rows(el, source);
     if (!rows) return;
-    el.replaceChildren(...pickTen(sortBy(rows, 'rank_wha_2026', true)).map((r) => tr(r.iso_code, [[r.country], [r.rank_wha_2015], [r.rank_wha_2019], [r.rank_wha_2026], [r.wha_2015, fixed(2)], [r.wha_2019, fixed(2)], [r.wha_2026, fixed(2)]])));
+    el.replaceChildren(...pick(order(rows)).map((r) => cells(el, r)));
   };
-  dash.draw('tbl-top10', ranked((rows) => rows.slice(0, 10)));
-  dash.draw('tbl-bottom10', ranked((rows) => rows.slice(-10)));
+  const byRank = (field) => (rows) => sortBy(rows, field, true, field);
+  const byClimb = (rows) => sortBy(rows, 'rank_change_2019_2026', false, 'rank_db_2026');
+  const first = (n) => (rows) => rows.slice(0, n), last = (n) => (rows) => rows.slice(-n);
+  dash.draw('tbl-top10', listed('nesni_wha', byRank('rank_wha_2026'), first(10)));
+  dash.draw('tbl-bottom10', listed('nesni_wha', byRank('rank_wha_2026'), last(10)));
+  dash.draw('tbl-db-top10', listed('nesni_db', byRank('rank_db_2026'), first(10)));
+  dash.draw('tbl-db-bottom10', listed('nesni_db', byRank('rank_db_2026'), last(10)));
+  dash.draw('tbl-db-climbs', listed('nesni_db', byClimb, first(5)));
+  dash.draw('tbl-db-falls', listed('nesni_db', byClimb, (rows) => rows.slice(-5).reverse()));
+  dash.draw('tbl-ncd-top10', listed('nesni_ncd', byRank('rank_ncd_2026'), first(10)));
+  dash.draw('tbl-ncd-bottom10', listed('nesni_ncd', byRank('rank_ncd_2026'), last(10)));
+
+  dash.draw('tbl-overview', (el) => {
+    const rows = NZ.rows(el, 'index_overview');
+    if (!rows) return;
+    el.replaceChildren(...rows.map((r) => tr(r.id, [[r.name], [r.indicators, plain, 'text'], [r.editions, plain, 'l'], [r.n], [r.score_range]])));
+  });
 
   dash.draw('tbl-indicators', (el) => {
     const rows = NZ.rows(el, 'indicator_summary');
@@ -63,20 +91,26 @@
   });
   NZ.text('cor-n', 'indicator_correlation', (rows) => rows[0]?.n);
 
-  const sort = {col: 'rank_wha_2026', asc: true};
-  dash.draw('tbl-all', (el) => {
-    const rows = NZ.rows(el, el.closest('table').dataset.source);
-    if (!rows) return;
-    const cell = (r, field) => (/^rank_change/.test(field) ? change(r[field]) : /^(wha|cs)_/.test(field) ? [r[field], fixed(2)] : field === 'un_region' ? [r[field], plain, 'l muted'] : [r[field]]);
-    el.replaceChildren(...sortBy(rows, sort.col, sort.asc).map((r) => tr(r.iso_code, fields(el).map((field) => cell(r, field)))));
-  });
-  document.querySelectorAll('.nz-sort').forEach((button) =>
-    button.addEventListener('click', () => {
-      const col = button.dataset.sort;
-      sort.asc = sort.col === col ? !sort.asc : !/change|wha_20|cs_20/.test(col) || /rank_wha/.test(col);
-      sort.col = col;
-      document.querySelectorAll('.nz-sort').forEach((other) => other.closest('th')?.setAttribute('aria-sort', other.dataset.sort === col ? (sort.asc ? 'ascending' : 'descending') : 'none'));
-      dash.draw('tbl-all');
-    })
-  );
+  // A table whose headings sort it. Each table keeps its own order.
+  const sortable = (name, ranking) => {
+    const table = document.querySelector('[data-draw=' + name + ']')?.closest('table');
+    if (!table) return;
+    const sort = {col: ranking, asc: true};
+    dash.draw(name, (el) => {
+      const rows = NZ.rows(el, table.dataset.source);
+      if (!rows) return;
+      el.replaceChildren(...sortBy(rows, sort.col, sort.asc, ranking).map((r) => cells(el, r)));
+    });
+    table.querySelectorAll('.nz-sort').forEach((button) =>
+      button.addEventListener('click', () => {
+        const col = button.dataset.sort;
+        sort.asc = sort.col === col ? !sort.asc : !/change|^(wha|db|ncd)_20/.test(col);
+        sort.col = col;
+        table.querySelectorAll('.nz-sort').forEach((other) => other.closest('th')?.setAttribute('aria-sort', other.dataset.sort === col ? (sort.asc ? 'ascending' : 'descending') : 'none'));
+        dash.draw(name);
+      })
+    );
+  };
+  sortable('tbl-all', 'rank_wha_2026');
+  sortable('tbl-versions', 'rank_ncd_2026');
 })();

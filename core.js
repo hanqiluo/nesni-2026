@@ -176,41 +176,67 @@
     },
   });
 
-  dash.calc('country_scores', {
-    title: 'Country scores on a common scale',
-    description: 'Every country with its six indicators combined on one scale for all three editions. Each indicator is scaled to its lowest and highest value across the 2015, 2019 and 2026 editions among the countries compared; the six dimension indices are then summed as in the published index (cs_2015, cs_2019, cs_2026; range 0 to 6). The published scores scale each edition separately, so only these scores can be compared across editions.',
-    inputs: ['nesni_wha'],
-    fn: (countries) => {
-      const IND = ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf'], YEARS = [2015, 2019, 2026];
-      const range = {};
-      for (const k of IND) {
-        const all = countries.flatMap((r) => YEARS.map((y) => Number(r[k + '_' + y])));
-        range[k] = [Math.min(...all), Math.max(...all)];
-      }
-      return countries.map((r) => {
-        const row = {...r};
-        for (const y of YEARS) {
-          let total = 0;
-          for (const k of IND) {
-            const d = (Number(r[k + '_' + y]) - range[k][0]) / (range[k][1] - range[k][0]);
-            total += k === 'ebf' ? d : 1 - d;
-          }
-          row['cs_' + y] = Math.round(total * 100) / 100;
-        }
-        row.cs_change = Math.round((row.cs_2026 - row.cs_2015) * 100) / 100;
-        return row;
+  dash.calc('index_overview', {
+    title: 'Three versions of the index',
+    description: 'The indicators, editions, number of countries and score range of NeSNI-WHA, NeSNI-DB and NeSNI-NCD. Countries are those with a score in every edition of that version.',
+    inputs: ['nesni_wha', 'nesni_db', 'nesni_ncd'],
+    fn: (wha, db, ncd) => [
+      {id: 'wha', name: 'NeSNI-WHA', indicators: 'Stunting, wasting, childhood overweight, anemia, low birthweight, exclusive breastfeeding', editions: '2015, 2019, 2026', n: wha.length, score_range: '0 to 6'},
+      {id: 'db', name: 'NeSNI-DB', indicators: 'The six above, plus overweight in adult women', editions: '2019, 2026', n: db.length, score_range: '0 to 7'},
+      {id: 'ncd', name: 'NeSNI-NCD', indicators: 'Stunting, wasting, childhood overweight, anemia, plus adult overweight, diabetes and hypertension', editions: '2026', n: ncd.length, score_range: '0 to 7'},
+    ],
+  });
+
+  dash.calc('versions_2026', {
+    title: 'Rank and score of each country in the three versions, 2026',
+    description: 'One row per country with a 2026 score in at least one version: its rank and score in NeSNI-WHA, NeSNI-DB and NeSNI-NCD. For the countries in all three versions (in_all), pos_wha, pos_db and pos_ncd give the rank among those countries only, so that two versions can be compared on the same footing.',
+    inputs: ['nesni_wha', 'nesni_db', 'nesni_ncd'],
+    fn: (wha, db, ncd) => {
+      const by = (rows) => Object.fromEntries(rows.map((r) => [r.iso_code, r]));
+      const W = by(wha), D = by(db), N = by(ncd);
+      const value = (r, field) => (r ? Number(r[field]) : null);
+      const rows = [...new Set([...ncd, ...db, ...wha].map((r) => r.iso_code))].map((code) => {
+        const any = N[code] || D[code] || W[code];
+        return {
+          iso_code: code, country: any.country, un_region: any.un_region,
+          rank_wha_2026: value(W[code], 'rank_wha_2026'), wha_2026: value(W[code], 'wha_2026'),
+          rank_db_2026: value(D[code], 'rank_db_2026'), db_2026: value(D[code], 'db_2026'),
+          rank_ncd_2026: value(N[code], 'rank_ncd_2026'), ncd_2026: value(N[code], 'ncd_2026'),
+          in_all: Boolean(W[code] && D[code] && N[code]), pos_wha: null, pos_db: null, pos_ncd: null,
+        };
+      });
+      const common = rows.filter((r) => r.in_all);
+      for (const v of ['wha', 'db', 'ncd']) common.slice().sort((a, b) => a['rank_' + v + '_2026'] - b['rank_' + v + '_2026']).forEach((r, i) => { r['pos_' + v] = i + 1; });
+      return rows;
+    },
+  });
+
+  dash.calc('version_agreement', {
+    title: 'Rank agreement between versions, 2026',
+    description: 'Spearman rank correlation between two versions of the index in 2026, among the countries in all three versions. Each version is first ranked among those countries only.',
+    inputs: ['nesni_wha', 'nesni_db', 'nesni_ncd'],
+    fn: (wha, db, ncd) => {
+      const by = (rows, field) => Object.fromEntries(rows.map((r) => [r.iso_code, Number(r[field])]));
+      const rank = {wha: by(wha, 'rank_wha_2026'), db: by(db, 'rank_db_2026'), ncd: by(ncd, 'rank_ncd_2026')};
+      const names = {wha: 'NeSNI-WHA', db: 'NeSNI-DB', ncd: 'NeSNI-NCD'};
+      const common = Object.keys(rank.wha).filter((code) => code in rank.db && code in rank.ncd), n = common.length;
+      const pos = {};
+      for (const v in rank) pos[v] = Object.fromEntries(common.slice().sort((a, b) => rank[v][a] - rank[v][b]).map((code, i) => [code, i + 1]));
+      return [['wha', 'db'], ['wha', 'ncd'], ['db', 'ncd']].map(([a, b]) => {
+        const d2 = common.reduce((sum, code) => sum + (pos[a][code] - pos[b][code]) ** 2, 0);
+        return {id: a + '_' + b, comparison: names[a] + ' vs ' + names[b], n, spearman: Math.round((1 - (6 * d2) / (n * (n * n - 1))) * 100) / 100};
       });
     },
   });
 
   dash.calc('rank_drivers', {
     title: 'What moved each rank, 2015 to 2026',
-    description: 'Every country with, for each indicator, how much it gained or lost on the other countries between the 2015 and 2026 editions (why_stunting and so on). In each edition the indicator is turned into its dimension index with the lowest and highest values of that edition, and the average index of the countries compared is subtracted; the value for 2026 minus the value for 2015 is the gain. The six gains add up to the change in the score of the country relative to the average country, which is what moves its rank.',
+    description: 'Every country with, for each indicator, how much it gained or lost on the other countries between the 2015 and 2026 editions (why_stunting and so on). The indicator is turned into its dimension index with its lowest and highest values across the three editions, and the average index of the countries compared is subtracted; the value for 2026 minus the value for 2015 is the gain. The six gains add up to the change in the score of the country relative to the average country, which is what moves its rank.',
     inputs: ['nesni_wha', 'indicator_ranges'],
     fn: (countries, ranges) => {
       const IND = ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf'];
       const index = (r, k, y) => {
-        const g = ranges.find((x) => x.indicator === k && Number(x.edition) === y);
+        const g = ranges.find((x) => x.indicator === k);
         const d = (Number(r[k + '_' + y]) - g.min) / (g.max - g.min);
         return k === 'ebf' ? d : 1 - d;
       };
@@ -225,8 +251,8 @@
   });
 
   dash.calc('trend', {
-    title: 'General trend on a common scale',
-    description: 'Summary of the common-scale scores (see Country scores on a common scale): how many countries score higher or lower in a later edition, the median and quartiles in each edition, the median gain of countries in the lower and upper half of the 2015 ranking, and how many of the six indicators improved at the median between 2015 and 2026, with the name and the 2015 and 2026 medians of any that did not.',
+    title: 'General trend in scores',
+    description: 'Summary of the scores in the country table: how many countries score higher or lower in a later edition, the median and quartiles in each edition, the median gain of countries in the lower and upper half of the 2015 ranking, and how many of the six indicators improved at the median between 2015 and 2026, with the name and the 2015 and 2026 medians of any that did not.',
     inputs: ['nesni_wha'],
     fn: (countries) => {
       const IND = ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf'], YEARS = [2015, 2019, 2026];
@@ -235,23 +261,7 @@
         return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
       };
       const round2 = (v) => Math.round(v * 100) / 100;
-      const range = {};
-      for (const k of IND) {
-        const all = countries.flatMap((r) => YEARS.map((y) => Number(r[k + '_' + y])));
-        range[k] = [Math.min(...all), Math.max(...all)];
-      }
-      const scored = countries.map((r) => {
-        const out = {rank: Number(r.rank_wha_2015)};
-        for (const y of YEARS) {
-          let total = 0;
-          for (const k of IND) {
-            const d = (Number(r[k + '_' + y]) - range[k][0]) / (range[k][1] - range[k][0]);
-            total += k === 'ebf' ? d : 1 - d;
-          }
-          out[y] = Math.round(total * 1000) / 1000;
-        }
-        return out;
-      });
+      const scored = countries.map((r) => ({rank: Number(r.rank_wha_2015), 2015: Number(r.wha_2015), 2019: Number(r.wha_2019), 2026: Number(r.wha_2026)}));
       const higher = (a, b) => scored.filter((c) => c[b] > c[a]).length;
       const row = {n: countries.length, higher: higher(2015, 2026), lower: scored.filter((c) => c[2026] < c[2015]).length, higher_2015_2019: higher(2015, 2019), higher_2019_2026: higher(2019, 2026)};
       for (const y of YEARS) {
@@ -282,6 +292,9 @@
   for (const [name, field] of [['sum-n', 'n'], ['sum-orig', 'n_original'], ['sum-up', 'up'], ['sum-down', 'down'], ['sum-same', 'same'], ['sum-moved10', 'moved10']]) NZ.text(name, 'summary', (rows) => rows[0]?.[field]);
   for (const [name, id] of [['rho-a', 'wha_2015_2019'], ['rho-b', 'wha_2019_2026'], ['rho-c', 'wha_2015_2026'], ['rho-db', 'db_2019_2026']]) NZ.text(name, 'rank_agreement', (rows) => { const r = rows.find((x) => x.id === id); return r ? Number(r.spearman).toFixed(2) : null; });
   NZ.text('rho-db-n', 'rank_agreement', (rows) => rows.find((x) => x.id === 'db_2019_2026')?.n);
+  for (const id of ['wha_db', 'wha_ncd', 'db_ncd']) NZ.text('rho-' + id.replace('_', '-'), 'version_agreement', (rows) => rows.find((x) => x.id === id)?.spearman.toFixed(2));
+  NZ.text('ver-n', 'version_agreement', (rows) => rows[0]?.n);
+  for (const id of ['wha', 'db', 'ncd']) NZ.text('n-' + id, 'index_overview', (rows) => rows.find((x) => x.id === id)?.n);
   for (const kind of ['climb', 'fall']) {
     const row = first((r) => r.kind === kind);
     NZ.text(kind + '-change', 'extremes', (rows) => (row(rows) ? NZ.plain(row(rows).change) : null));

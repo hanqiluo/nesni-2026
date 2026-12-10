@@ -3,7 +3,7 @@
   const rank = (r, year) => Number(r['rank_wha_' + year]);
   const score = (r, year) => Number(r['wha_' + year]).toFixed(2);
   const editionLines = (r) => YEARS.map((year) => [String(year), 'rank ' + rank(r, year) + ' · score ' + score(r, year)]);
-  const ticksFor = (n) => [1, 20, 40, 60, 80].filter((t) => t <= n);
+  const ticksFor = (n) => [1, 20, 40, 60, 80, 100, 120, 140, 160].filter((t) => t <= n);
   // What moved a rank: for each indicator, whether the country gained or lost on the others, largest gain first.
   const WHY = [['stunting', 'Stunting'], ['wasting', 'Wasting'], ['overweight', 'Child overweight'], ['anemia', 'Anemia'], ['lbw', 'Low birthweight'], ['ebf', 'Breastfeeding']];
   const reasons = (r, change) => {
@@ -261,12 +261,14 @@
   });
 
   // Rank agreement: rank in one edition against rank in a later one.
-  const agree = (from, to) => (el) => {
-    const rows = NZ.rows(el, 'nesni_wha');
-    if (!rows) return;
+  // Two rankings of the same countries, one dot per country. o.x and o.y name the two rank fields.
+  const agree = (o) => (el) => {
+    const all = NZ.rows(el, o.source);
+    if (!all) return;
+    const rows = o.keep ? all.filter(o.keep) : all;
     const n = rows.length, W = Math.max(220, Math.min(el.clientWidth, 400));
     const left = 46, bottom = 40, plot = W - left - 12, H = plot + 14 + bottom;
-    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `NeSNI-WHA rank in ${from} against rank in ${to} for ${n} countries. Dots above the diagonal improved in rank and dots below it worsened.`});
+    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${o.about} for ${n} countries. Dots above the diagonal ${o.above} and dots below it ${o.below}.`});
     el.replaceChildren(svg);
     const tip = NZ.tip(el);
     const x = NZ.lin(n, 1, left + 6, left + plot - 6), y = NZ.lin(n, 1, 14 + plot - 6, 14 + 6);
@@ -281,9 +283,9 @@
       svg.append(s('text', {x: left - 7, y: y(t) + 3.5, 'text-anchor': 'end'}, t));
     }
     svg.append(s('line', {class: 'nz-ref', x1: x(n), y1: y(n), x2: x(1), y2: y(1)}));
-    svg.append(s('text', {x: left + plot / 2, y: H - 6, 'text-anchor': 'middle'}, 'Rank in ' + from));
-    svg.append(s('text', {transform: `translate(12 ${14 + plot / 2}) rotate(-90)`, 'text-anchor': 'middle'}, 'Rank in ' + to));
-    const pts = rows.map((r) => ({r, a: rank(r, from), b: rank(r, to), cx: x(rank(r, from)), cy: y(rank(r, to)), change: rank(r, from) - rank(r, to)}));
+    svg.append(s('text', {x: left + plot / 2, y: H - 6, 'text-anchor': 'middle'}, o.xLabel));
+    svg.append(s('text', {transform: `translate(12 ${14 + plot / 2}) rotate(-90)`, 'text-anchor': 'middle'}, o.yLabel));
+    const pts = rows.map((r) => ({r, a: Number(r[o.x]), b: Number(r[o.y])})).map((p) => ({...p, cx: x(p.a), cy: y(p.b), change: p.a - p.b}));
     for (const p of pts) svg.append(s('circle', {class: 'nz-pt ' + NZ.dir(p.change), cx: p.cx, cy: p.cy, r: 3.5, style: 'stroke-width:1'}));
     const byChange = pts.slice().sort((p, q) => q.change - p.change), named = [];
     for (const [p, up] of [[byChange[0], true], [byChange[byChange.length - 1], false]]) {
@@ -294,7 +296,7 @@
       svg.append(s('text', {class: 'strong halo', x: tx, y: ty, 'text-anchor': toLeft ? 'end' : 'start'}, p.r.country));
     }
     // A label in the far corner of each side, moved inward until it is clear of dots and names.
-    for (const [text, dir, step] of [['Rank improved', 'up', 13], ['Rank worsened', 'down', -13]]) {
+    for (const [text, dir, step] of o.zones ? [[o.zones[0], 'up', 13], [o.zones[1], 'down', -13]] : []) {
       const w = NZ.measure(svg, ['▲ ' + text]), bx0 = dir === 'up' ? left + 8 : right - 8 - w, bx1 = bx0 + w;
       let by = dir === 'up' ? 14 + 16 : floor - 9;
       const busy = () => pts.some((p) => p.cx > bx0 - 6 && p.cx < bx1 + 6 && p.cy > by - 15 && p.cy < by + 8) || named.some((b) => b.x1 > bx0 - 4 && b.x0 < bx1 + 4 && Math.abs(b.y - by) < 13);
@@ -316,13 +318,35 @@
       if (!best) return tip.hide();
       focus.setAttribute('cx', best.cx);
       focus.setAttribute('cy', best.cy);
-      tip.show(evt, best.r.country, [[String(from), 'rank ' + best.a], [String(to), 'rank ' + best.b], ['Change', NZ.places(best.change)]]);
+      tip.show(evt, best.r.country, o.lines(best, all));
     });
     svg.addEventListener('pointerleave', () => { focus.setAttribute('visibility', 'hidden'); tip.hide(); });
   };
-  dash.draw('fig-agree-a', agree(2015, 2019));
-  dash.draw('fig-agree-b', agree(2019, 2026));
-  dash.draw('fig-agree-c', agree(2015, 2026));
+  // Two editions of one version: above the diagonal the rank improved.
+  const editions = (source, field, name, from, to) => agree({
+    source, x: field + from, y: field + to, xLabel: 'Rank in ' + from, yLabel: 'Rank in ' + to,
+    about: name + ' rank in ' + from + ' against rank in ' + to, above: 'improved in rank', below: 'worsened', zones: ['Rank improved', 'Rank worsened'],
+    lines: (p) => [[String(from), 'rank ' + p.a], [String(to), 'rank ' + p.b], ['Change', NZ.places(p.change)]],
+  });
+  dash.draw('fig-agree-a', editions('nesni_wha', 'rank_wha_', 'NeSNI-WHA', 2015, 2019));
+  dash.draw('fig-agree-b', editions('nesni_wha', 'rank_wha_', 'NeSNI-WHA', 2019, 2026));
+  dash.draw('fig-agree-c', editions('nesni_wha', 'rank_wha_', 'NeSNI-WHA', 2015, 2026));
+  dash.draw('fig-db-agree', editions('nesni_db', 'rank_db_', 'NeSNI-DB', 2019, 2026));
+
+  // Two versions in 2026, among the countries in all three: above the diagonal the country ranks higher in the second version.
+  // The dots fill the corners here, so the two sides are named in the legend and not inside the plot.
+  const VERSION = {wha: 'NeSNI-WHA', db: 'NeSNI-DB', ncd: 'NeSNI-NCD'};
+  const versions = (a, b) => agree({
+    source: 'versions_2026', keep: (r) => r.in_all, x: 'pos_' + a, y: 'pos_' + b, xLabel: 'Rank in ' + VERSION[a], yLabel: 'Rank in ' + VERSION[b],
+    about: 'Rank in ' + VERSION[a] + ' against rank in ' + VERSION[b] + ', 2026,', above: 'rank higher in ' + VERSION[b], below: 'rank lower',
+    lines: (p, all) => [
+      ...[a, b].map((v) => [VERSION[v], 'rank ' + p.r['rank_' + v + '_2026'] + ' of ' + all.filter((r) => r['rank_' + v + '_2026'] != null).length]),
+      ['Among these ' + all.filter((r) => r.in_all).length, 'rank ' + p.a + ' and ' + p.b],
+    ],
+  });
+  dash.draw('fig-ver-a', versions('wha', 'db'));
+  dash.draw('fig-ver-b', versions('wha', 'ncd'));
+  dash.draw('fig-ver-c', versions('db', 'ncd'));
 
   // Indicators: median and interquartile range of one indicator in each edition.
   const indicator = (name) => (el) => {
