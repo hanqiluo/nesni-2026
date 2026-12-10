@@ -14,7 +14,7 @@
   };
   const describe = (r, change) => [...editionLines(r), ['2015 to 2026', NZ.places(change)], ...reasons(r, change)];
 
-  // Figure 1: one line per country across the three editions.
+  // Rank paths: one line per country across the three editions.
   let pinned = null, pinAt = null;
   dash.draw('fig-paths', (el) => {
     const rows = NZ.rows(el, el.dataset.source);
@@ -124,14 +124,28 @@
     show(byIso(pinned));
   });
 
-  // Figure 2: the ten largest climbs and falls, one row per country, three markers per row.
+  // Climbs and falls: the ten largest of each, one row per country, three markers per row.
+  // An arrowhead shows the direction of each move. Where a country doubles back, the two moves
+  // share part of the line, so each arrowhead sits in the stretch the other move does not cover.
+  const arrowhead = (cls, cy, a, b, dir) => {
+    const lo = a[0] < b[0] ? a : b, hi = lo === a ? b : a, from = lo[0] + lo[1], to = hi[0] - hi[1];
+    if (to - from < 13) return null;
+    const m = (from + to) / 2;
+    return s('path', {class: 'nz-arrow ' + cls, d: `M${m + 5 * dir} ${cy} L${m - 4 * dir} ${cy - 5} L${m - 4 * dir} ${cy + 5} Z`});
+  };
+  const legs = (px) => {
+    const p = [[px[0], 6], [px[1], 4.5], [px[2], 7.5]], d1 = Math.sign(px[1] - px[0]), d2 = Math.sign(px[2] - px[1]);
+    if (d1 * d2 >= 0) return [[p[0], p[1], d1], [p[1], p[2], d2]];
+    if (Math.abs(px[2] - px[1]) < Math.abs(px[1] - px[0])) return [[p[0], p[2], d1], [p[2], p[1], d2]];
+    return [[p[0], p[1], d1], [p[0], p[2], d2]];
+  };
   const movers = (direction) => (el) => {
     const rows = NZ.rows(el, el.dataset.source);
     if (!rows) return;
     const n = rows.length, W = Math.max(260, el.clientWidth), sign = direction === 'up' ? -1 : 1;
     const list = rows.slice().sort((a, b) => sign * (Number(a.rank_change_2015_2026) - Number(b.rank_change_2015_2026))).slice(0, 10);
     const rowH = 30, top = 30, H = top + list.length * rowH + 4;
-    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `The ten countries with the largest ${direction === 'up' ? 'gain' : 'loss'} in NeSNI-WHA rank from 2015 to 2026, with their rank in 2015, 2019 and 2026.`});
+    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `The ten countries with the largest ${direction === 'up' ? 'gain' : 'loss'} in NeSNI-WHA rank from 2015 to 2026, with their rank in 2015, 2019 and 2026. Arrowheads show the direction of each move.`});
     el.replaceChildren(svg);
     const tip = NZ.tip(el);
     const nameW = NZ.measure(svg, list.map((r) => r.country), 'strong');
@@ -149,6 +163,7 @@
       g.append(hit);
       g.append(s('text', {class: 'strong', x: nameW + 4, y: cy + 4, 'text-anchor': 'end'}, r.country));
       g.append(s('polyline', {class: 'nz-line hot ' + direction, points: px.map((v) => v + ',' + cy).join(' ')}));
+      for (const [a, b, dir] of legs(px)) { const head = arrowhead(direction, cy, a, b, dir); if (head) g.append(head); }
       g.append(s('circle', {class: 'nz-ring ' + direction, cx: px[0], cy, r: 4.5}));
       g.append(s('circle', {class: 'nz-pt ' + direction, cx: px[1], cy, r: 3.5}));
       g.append(s('circle', {class: 'nz-pt ' + direction, cx: px[2], cy, r: 6, style: 'stroke-width:2'}));
@@ -164,7 +179,7 @@
   dash.draw('fig-climbs', movers('up'));
   dash.draw('fig-falls', movers('down'));
 
-  // Figure 3: rank in one edition against rank in a later one.
+  // Rank agreement: rank in one edition against rank in a later one.
   const agree = (from, to) => (el) => {
     const rows = NZ.rows(el, 'nesni_wha');
     if (!rows) return;
@@ -212,7 +227,7 @@
   dash.draw('fig-agree-b', agree(2019, 2026));
   dash.draw('fig-agree-c', agree(2015, 2026));
 
-  // Figure 4: median and interquartile range of one indicator in each edition.
+  // Indicators: median and interquartile range of one indicator in each edition.
   const indicator = (name) => (el) => {
     const rows = NZ.rows(el, 'indicator_summary');
     if (!rows) return;

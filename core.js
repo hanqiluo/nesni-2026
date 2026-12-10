@@ -126,22 +126,6 @@
     },
   });
 
-  dash.calc('direction', {
-    title: 'Direction of rank change in the two intervals',
-    description: 'Countries by whether their NeSNI-WHA rank moved up or down from 2015 to 2019 and from 2019 to 2026. The row named same counts countries with no change in at least one interval.',
-    inputs: ['nesni_wha'],
-    fn: (countries) => {
-      const sign = (v) => (Number(v) > 0 ? 'up' : Number(v) < 0 ? 'down' : 'same');
-      const count = {};
-      for (const r of countries) {
-        const first = sign(r.rank_change_2015_2019), second = sign(r.rank_change_2019_2026);
-        const pattern = first === 'same' || second === 'same' ? 'same' : first + '_' + second;
-        count[pattern] = (count[pattern] || 0) + 1;
-      }
-      return ['up_up', 'up_down', 'down_up', 'down_down', 'same'].map((pattern) => ({pattern, n: count[pattern] || 0}));
-    },
-  });
-
   dash.calc('indicator_summary', {
     title: 'Six indicators: median and interquartile range by edition',
     description: 'Median and 25th to 75th percentile of each indicator across the countries compared, using the values each edition used. Improved is the number of countries with a better value in the 2026 edition than in the 2015 edition.',
@@ -302,7 +286,6 @@
     NZ.text(kind + '-from', 'extremes', (rows) => row(rows)?.rank_2015);
     NZ.text(kind + '-to', 'extremes', (rows) => row(rows)?.rank_2026);
   }
-  for (const pattern of ['up_up', 'up_down', 'down_up', 'down_down', 'same']) NZ.text('dir-' + pattern.replace('_', '-'), 'direction', (rows) => rows.find((r) => r.pattern === pattern)?.n);
   for (const [name, field] of [['tr-higher', 'higher'], ['tr-lower', 'lower'], ['tr-higher-a', 'higher_2015_2019'], ['tr-higher-b', 'higher_2019_2026'], ['tr-ind', 'indicators_improved'], ['tr-ind-all', 'indicators'], ['tr-not-improved', 'not_improved']]) NZ.text(name, 'trend', (rows) => rows[0]?.[field]);
   for (const year of NZ.YEARS) NZ.text('tr-med-' + year, 'trend', (rows) => rows[0]?.['median_' + year].toFixed(2));
   for (const [name, field] of [['tr-gain-low', 'gain_lower_half'], ['tr-gain-high', 'gain_upper_half']]) NZ.text(name, 'trend', (rows) => (rows[0] ? (rows[0][field] > 0 ? '+' : '') + rows[0][field].toFixed(2) : null));

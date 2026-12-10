@@ -51,6 +51,8 @@
   </ul>
 </section>
 
+<h2 class='nz-part' id='part-indicators'>Part 1 · The six indicators</h2>
+
 <section class='nz-section nz-card' id='table1'>
   <p class='nz-kicker'>Table 1</p>
   <h2 class='nz-h2'>Data sources of the six indicators in the three editions</h2>
@@ -79,121 +81,6 @@
 
 <section class='nz-section nz-card' id='fig1'>
   <p class='nz-kicker'>Figure 1</p>
-  <h2 class='nz-h2'>Rank of each country in the three editions</h2>
-  <ul class='nz-points'>
-    <li>One line per country: its rank in 2015, 2019 and 2026. Names are in 2026 order.</li>
-    <li>Point at a line or a name to see what moved the rank. Click to keep it in view.</li>
-    <li>In the tooltip: ▲ gained on other countries, ▼ fell behind, • held its place. The main reason comes first.</li>
-  </ul>
-  <ul class='nz-legend' id='fig1-legend'>
-    <li><span class='nz-key up'></span>Five largest climbs since 2015</li>
-    <li><span class='nz-key down'></span>Five largest falls since 2015</li>
-    <li><span class='nz-key'></span>Other countries</li>
-  </ul>
-  <div class='nz-chart tall dash-skeleton' id='fig1-chart' data-draw='fig-paths' data-source='rank_drivers'></div>
-  <div class='nz-note' id='fig1-caveat'><b>Rank changes mix real change with changes in data sources (Table 1).</b>
-    <ul class='nz-points'>
-      <li>2015 to 2019: anemia moved from data of 1993 to 2005 to modelled estimates for 2016.</li>
-      <li>2019 to 2026: stunting and childhood overweight moved from survey values to modelled estimates; anemia and low birthweight moved to newer WHO and UNICEF-WHO estimates.</li>
-    </ul>
-  </div>
-</section>
-
-<section class='nz-section nz-card' id='table2'>
-  <p class='nz-kicker'>Table 2</p>
-  <h2 class='nz-h2'>Ten highest and ten lowest ranks in 2026, with the two earlier editions</h2>
-  <div class='nz-tablewrap'>
-    <table class='nz-table fit' data-source='nesni_wha' data-row-key='iso_code'>
-      <thead>
-        <tr><th class='grp'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>NeSNI-WHA score</th></tr>
-        <tr><th data-field='country'>Country</th><th data-field='rank_wha_2015'>2015</th><th data-field='rank_wha_2019'>2019</th><th data-field='rank_wha_2026'>2026</th><th data-field='wha_2015'>2015</th><th data-field='wha_2019'>2019</th><th data-field='wha_2026'>2026</th></tr>
-      </thead>
-      <tbody class='band'><tr><th colspan='7'>Ten highest ranks in 2026</th></tr></tbody>
-      <tbody data-draw='tbl-top10'></tbody>
-      <tbody class='band'><tr><th colspan='7'>Ten lowest ranks in 2026</th></tr></tbody>
-      <tbody data-draw='tbl-bottom10'></tbody>
-    </table>
-  </div>
-  <p class='nz-foot'>Score range: 0 to 6. Scores are scaled within each edition, so compare ranks, not scores, across editions.</p>
-</section>
-
-<section class='nz-section nz-card' id='fig2'>
-  <p class='nz-kicker'>Figure 2</p>
-  <h2 class='nz-h2'>Ten largest climbs and ten largest falls, 2015 to 2026</h2>
-  <ul class='nz-points'>
-    <li>Each row: one country, with its rank in 2015, 2019 and 2026. Further right is a better rank.</li>
-    <li>End of row: change in rank, 2015 to 2026.</li>
-    <li>Point at a row to see what moved the rank.</li>
-  </ul>
-  <ul class='nz-legend' id='fig2-legend'>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-ring same' cx='7' cy='7' r='4.5'/></svg>2015</li>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='3'/></svg>2019</li>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='5.5'/></svg>2026</li>
-    <li><span class='nz-key up'></span>Moved up</li>
-    <li><span class='nz-key down'></span>Moved down</li>
-  </ul>
-  <div class='nz-pair'>
-    <div id='fig2-climbs'>
-      <h3 class='nz-h3'>Largest climbs</h3>
-      <div class='nz-chart dash-skeleton' data-draw='fig-climbs' data-source='rank_drivers'></div>
-    </div>
-    <div id='fig2-falls'>
-      <h3 class='nz-h3'>Largest falls</h3>
-      <div class='nz-chart dash-skeleton' data-draw='fig-falls' data-source='rank_drivers'></div>
-    </div>
-  </div>
-</section>
-
-<section class='nz-section nz-card' id='table3'>
-  <p class='nz-kicker'>Table 3</p>
-  <h2 class='nz-h2'>Direction of rank change in the two intervals</h2>
-  <p class='nz-sub'>Countries by direction of rank change in each interval.</p>
-  <div class='nz-tablewrap'>
-    <table class='nz-table nz-two-by'>
-      <thead><tr><th></th><th>Moved up, 2019 to 2026</th><th>Moved down, 2019 to 2026</th></tr></thead>
-      <tbody>
-        <tr><th>Moved up, 2015 to 2019</th><td data-draw='dir-up-up' data-source='direction' data-field='n' data-where='pattern=up_up'>—</td><td data-draw='dir-up-down' data-source='direction' data-field='n' data-where='pattern=up_down'>—</td></tr>
-        <tr><th>Moved down, 2015 to 2019</th><td data-draw='dir-down-up' data-source='direction' data-field='n' data-where='pattern=down_up'>—</td><td data-draw='dir-down-down' data-source='direction' data-field='n' data-where='pattern=down_down'>—</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class='nz-foot'>Not shown: <span class='nz-num' data-draw='dir-same' data-source='direction' data-field='n' data-where='pattern=same'>—</span> countries with no rank change in at least one interval.</p>
-</section>
-
-<section class='nz-section nz-card' id='fig3'>
-  <p class='nz-kicker'>Figure 3</p>
-  <h2 class='nz-h2'>Rank agreement between editions</h2>
-  <ul class='nz-points'>
-    <li>Each dot is a country: rank in the earlier edition (across) against rank in the later edition (up). Rank 1 is at the top right.</li>
-    <li>On the diagonal: same rank. Above it: moved up. Below it: moved down.</li>
-    <li>The two largest moves in each panel are named.</li>
-  </ul>
-  <ul class='nz-legend' id='fig3-legend'>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt up' cx='7' cy='7' r='4'/></svg>Moved up</li>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt down' cx='7' cy='7' r='4'/></svg>Moved down</li>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='4'/></svg>Same rank</li>
-  </ul>
-  <div class='nz-three'>
-    <div id='fig3-a'>
-      <h3 class='nz-h3'>2015 vs 2019</h3>
-      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-a' data-source='rank_agreement' data-field='spearman' data-where='id=wha_2015_2019'>—</b></p>
-      <div class='nz-chart dash-skeleton' data-draw='fig-agree-a' data-source='nesni_wha'></div>
-    </div>
-    <div id='fig3-b'>
-      <h3 class='nz-h3'>2019 vs 2026</h3>
-      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-b' data-source='rank_agreement' data-field='spearman' data-where='id=wha_2019_2026'>—</b></p>
-      <div class='nz-chart dash-skeleton' data-draw='fig-agree-b' data-source='nesni_wha'></div>
-    </div>
-    <div id='fig3-c'>
-      <h3 class='nz-h3'>2015 vs 2026</h3>
-      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-c' data-source='rank_agreement' data-field='spearman' data-where='id=wha_2015_2026'>—</b></p>
-      <div class='nz-chart dash-skeleton' data-draw='fig-agree-c' data-source='nesni_wha'></div>
-    </div>
-  </div>
-</section>
-
-<section class='nz-section nz-card' id='fig4'>
-  <p class='nz-kicker'>Figure 4</p>
   <h2 class='nz-h2'>The six indicators in each edition</h2>
   <ul class='nz-points'>
     <li>Line: median across countries. Band: 25th to 75th percentile.</li>
@@ -201,22 +88,22 @@
     <li>Each panel starts at zero and has its own scale.</li>
     <li>Differences between editions include changes in data sources.</li>
   </ul>
-  <ul class='nz-legend' id='fig4-legend'>
+  <ul class='nz-legend' id='fig1-legend'>
     <li><span class='nz-key c3'></span>Median, %</li>
     <li><span class='nz-key band c3'></span>25th to 75th percentile</li>
   </ul>
   <div class='nz-six'>
-    <div id='fig4-stunting'><h3 class='nz-h3'>Stunting, children under 5</h3><div class='nz-chart dash-skeleton' data-draw='ind-stunting' data-source='indicator_summary'></div></div>
-    <div id='fig4-wasting'><h3 class='nz-h3'>Wasting, children under 5</h3><div class='nz-chart dash-skeleton' data-draw='ind-wasting' data-source='indicator_summary'></div></div>
-    <div id='fig4-overweight'><h3 class='nz-h3'>Overweight, children under 5</h3><div class='nz-chart dash-skeleton' data-draw='ind-overweight' data-source='indicator_summary'></div></div>
-    <div id='fig4-anemia'><h3 class='nz-h3'>Anemia, women 15 to 49 years</h3><div class='nz-chart dash-skeleton' data-draw='ind-anemia' data-source='indicator_summary'></div></div>
-    <div id='fig4-lbw'><h3 class='nz-h3'>Low birthweight</h3><div class='nz-chart dash-skeleton' data-draw='ind-lbw' data-source='indicator_summary'></div></div>
-    <div id='fig4-ebf'><h3 class='nz-h3'>Exclusive breastfeeding, 0 to 5 months</h3><div class='nz-chart dash-skeleton' data-draw='ind-ebf' data-source='indicator_summary'></div></div>
+    <div id='fig1-stunting'><h3 class='nz-h3'>Stunting, children under 5</h3><div class='nz-chart dash-skeleton' data-draw='ind-stunting' data-source='indicator_summary'></div></div>
+    <div id='fig1-wasting'><h3 class='nz-h3'>Wasting, children under 5</h3><div class='nz-chart dash-skeleton' data-draw='ind-wasting' data-source='indicator_summary'></div></div>
+    <div id='fig1-overweight'><h3 class='nz-h3'>Overweight, children under 5</h3><div class='nz-chart dash-skeleton' data-draw='ind-overweight' data-source='indicator_summary'></div></div>
+    <div id='fig1-anemia'><h3 class='nz-h3'>Anemia, women 15 to 49 years</h3><div class='nz-chart dash-skeleton' data-draw='ind-anemia' data-source='indicator_summary'></div></div>
+    <div id='fig1-lbw'><h3 class='nz-h3'>Low birthweight</h3><div class='nz-chart dash-skeleton' data-draw='ind-lbw' data-source='indicator_summary'></div></div>
+    <div id='fig1-ebf'><h3 class='nz-h3'>Exclusive breastfeeding, 0 to 5 months</h3><div class='nz-chart dash-skeleton' data-draw='ind-ebf' data-source='indicator_summary'></div></div>
   </div>
 </section>
 
-<section class='nz-section nz-card' id='table4'>
-  <p class='nz-kicker'>Table 4</p>
+<section class='nz-section nz-card' id='table2'>
+  <p class='nz-kicker'>Table 2</p>
   <h2 class='nz-h2'>Median and interquartile range of the six indicators, by edition</h2>
   <div class='nz-tablewrap'>
     <table class='nz-table' data-source='indicator_summary' data-row-key='indicator'>
@@ -233,8 +120,8 @@
   </ul>
 </section>
 
-<section class='nz-section nz-card' id='table5'>
-  <p class='nz-kicker'>Table 5</p>
+<section class='nz-section nz-card' id='table3'>
+  <p class='nz-kicker'>Table 3</p>
   <h2 class='nz-h2'>Correlation among indicators, 2026 data</h2>
   <ul class='nz-points'>
     <li>Pearson correlation across the <span class='nz-num' data-draw='cor-n' data-source='indicator_correlation' data-field='n' data-row='0'>—</span> countries with all ten indicators in the 2026 data.</li>
@@ -249,8 +136,28 @@
   <p class='nz-foot'>* p below 0.05, ** p below 0.01, *** p below 0.001. LBW, low birthweight; EBF, exclusive breastfeeding. Same layout and method as Table 3 of Luo, Zyba and Webb (2020).</p>
 </section>
 
-<section class='nz-section nz-card' id='table6'>
-  <p class='nz-kicker'>Table 6</p>
+<h2 class='nz-part' id='part-ranks'>Part 2 · Ranks in the three editions</h2>
+
+<section class='nz-section nz-card' id='table4'>
+  <p class='nz-kicker'>Table 4</p>
+  <h2 class='nz-h2'>Ten highest and ten lowest ranks in 2026, with the two earlier editions</h2>
+  <div class='nz-tablewrap'>
+    <table class='nz-table fit' data-source='nesni_wha' data-row-key='iso_code'>
+      <thead>
+        <tr><th class='grp'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>NeSNI-WHA score</th></tr>
+        <tr><th data-field='country'>Country</th><th data-field='rank_wha_2015'>2015</th><th data-field='rank_wha_2019'>2019</th><th data-field='rank_wha_2026'>2026</th><th data-field='wha_2015'>2015</th><th data-field='wha_2019'>2019</th><th data-field='wha_2026'>2026</th></tr>
+      </thead>
+      <tbody class='band'><tr><th colspan='7'>Ten highest ranks in 2026</th></tr></tbody>
+      <tbody data-draw='tbl-top10'></tbody>
+      <tbody class='band'><tr><th colspan='7'>Ten lowest ranks in 2026</th></tr></tbody>
+      <tbody data-draw='tbl-bottom10'></tbody>
+    </table>
+  </div>
+  <p class='nz-foot'>Score range: 0 to 6. Scores are scaled within each edition, so compare ranks, not scores, across editions.</p>
+</section>
+
+<section class='nz-section nz-card' id='table5'>
+  <p class='nz-kicker'>Table 5</p>
   <h2 class='nz-h2'>Median rank by UN region, by edition</h2>
   <div class='nz-tablewrap'>
     <table class='nz-table fit' data-source='region_summary' data-row-key='un_region'>
@@ -261,12 +168,98 @@
   <p class='nz-foot'>A lower median rank is better. Regions with few countries move more between editions.</p>
 </section>
 
-<section class='nz-section nz-card' id='table7'>
-  <p class='nz-kicker'>Table 7</p>
+<h2 class='nz-part' id='part-changes'>Part 3 · How ranks changed</h2>
+
+<section class='nz-section nz-card' id='fig2'>
+  <p class='nz-kicker'>Figure 2</p>
+  <h2 class='nz-h2'>Rank of each country in the three editions</h2>
+  <ul class='nz-points'>
+    <li>One line per country: its rank in 2015, 2019 and 2026. Names are in 2026 order.</li>
+    <li>Point at a line or a name to see what moved the rank. Click to keep it in view.</li>
+    <li>In the tooltip: ▲ gained on other countries, ▼ fell behind, • held its place. The main reason comes first.</li>
+  </ul>
+  <ul class='nz-legend' id='fig2-legend'>
+    <li><span class='nz-key up'></span>Five largest climbs since 2015</li>
+    <li><span class='nz-key down'></span>Five largest falls since 2015</li>
+    <li><span class='nz-key'></span>Other countries</li>
+  </ul>
+  <div class='nz-chart tall dash-skeleton' id='fig2-chart' data-draw='fig-paths' data-source='rank_drivers'></div>
+  <div class='nz-note' id='fig2-caveat'><b>Rank changes mix real change with changes in data sources (Table 1).</b>
+    <ul class='nz-points'>
+      <li>2015 to 2019: anemia moved from data of 1993 to 2005 to modelled estimates for 2016.</li>
+      <li>2019 to 2026: stunting and childhood overweight moved from survey values to modelled estimates; anemia and low birthweight moved to newer WHO and UNICEF-WHO estimates.</li>
+    </ul>
+  </div>
+</section>
+
+<section class='nz-section nz-card' id='fig3'>
+  <p class='nz-kicker'>Figure 3</p>
+  <h2 class='nz-h2'>Ten largest climbs and ten largest falls, 2015 to 2026</h2>
+  <ul class='nz-points'>
+    <li>Each row: one country, with its rank in 2015, 2019 and 2026. Further right is a better rank.</li>
+    <li>Arrows point from each edition to the next.</li>
+    <li>End of row: change in rank, 2015 to 2026. Point at a row to see what moved the rank.</li>
+  </ul>
+  <ul class='nz-legend' id='fig3-legend'>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-ring same' cx='7' cy='7' r='4.5'/></svg>2015</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='3'/></svg>2019</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='5.5'/></svg>2026</li>
+    <li><svg class='nz-ico' width='24' height='14' viewBox='0 0 24 14' aria-hidden='true'><line class='nz-line hot' x1='1' y1='7' x2='23' y2='7'/><path class='nz-arrow' d='M17 7 L8 2 L8 12 Z'/></svg>Direction of move</li>
+    <li><span class='nz-key up'></span>Moved up</li>
+    <li><span class='nz-key down'></span>Moved down</li>
+  </ul>
+  <div class='nz-pair'>
+    <div id='fig3-climbs'>
+      <h3 class='nz-h3'>Largest climbs</h3>
+      <div class='nz-chart dash-skeleton' data-draw='fig-climbs' data-source='rank_drivers'></div>
+    </div>
+    <div id='fig3-falls'>
+      <h3 class='nz-h3'>Largest falls</h3>
+      <div class='nz-chart dash-skeleton' data-draw='fig-falls' data-source='rank_drivers'></div>
+    </div>
+  </div>
+</section>
+
+<section class='nz-section nz-card' id='fig4'>
+  <p class='nz-kicker'>Figure 4</p>
+  <h2 class='nz-h2'>Rank agreement between editions</h2>
+  <ul class='nz-points'>
+    <li>Each dot is a country: rank in the earlier edition (across) against rank in the later edition (up). Rank 1 is at the top right.</li>
+    <li>On the diagonal: same rank. Above it: moved up. Below it: moved down.</li>
+    <li>The two largest moves in each panel are named.</li>
+  </ul>
+  <ul class='nz-legend' id='fig4-legend'>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt up' cx='7' cy='7' r='4'/></svg>Moved up</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt down' cx='7' cy='7' r='4'/></svg>Moved down</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='4'/></svg>Same rank</li>
+  </ul>
+  <div class='nz-three'>
+    <div id='fig4-a'>
+      <h3 class='nz-h3'>2015 vs 2019</h3>
+      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-a' data-source='rank_agreement' data-field='spearman' data-where='id=wha_2015_2019'>—</b></p>
+      <div class='nz-chart dash-skeleton' data-draw='fig-agree-a' data-source='nesni_wha'></div>
+    </div>
+    <div id='fig4-b'>
+      <h3 class='nz-h3'>2019 vs 2026</h3>
+      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-b' data-source='rank_agreement' data-field='spearman' data-where='id=wha_2019_2026'>—</b></p>
+      <div class='nz-chart dash-skeleton' data-draw='fig-agree-b' data-source='nesni_wha'></div>
+    </div>
+    <div id='fig4-c'>
+      <h3 class='nz-h3'>2015 vs 2026</h3>
+      <p class='nz-small'>Spearman correlation <b class='nz-num' data-draw='rho-c' data-source='rank_agreement' data-field='spearman' data-where='id=wha_2015_2026'>—</b></p>
+      <div class='nz-chart dash-skeleton' data-draw='fig-agree-c' data-source='nesni_wha'></div>
+    </div>
+  </div>
+</section>
+
+<h2 class='nz-part' id='part-all'>Part 4 · All countries</h2>
+
+<section class='nz-section nz-card' id='table6'>
+  <p class='nz-kicker'>Table 6</p>
   <h2 class='nz-h2'>All countries: rank, rank change and score in each edition</h2>
   <p class='nz-sub'>Select a heading to sort. A positive change is a move up. Only the common-scale score compares across editions.</p>
   <div class='nz-tablewrap scroll'>
-    <table class='nz-table' id='table7-grid' data-source='country_scores' data-row-key='iso_code'>
+    <table class='nz-table' id='table6-grid' data-source='country_scores' data-row-key='iso_code'>
       <thead>
         <tr><th class='grp' colspan='2'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>Change in rank</th><th class='grp' colspan='3'>Published score</th><th class='grp' colspan='3'>Common-scale score</th></tr>
         <tr>
