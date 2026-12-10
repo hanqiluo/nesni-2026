@@ -42,28 +42,8 @@
   </div>
 </section>
 
-<section class='nz-section nz-card' id='trend'>
-  <p class='nz-kicker'>The general trend</p>
-  <h2 class='nz-h2'>Scores rose in most countries, and the gap between countries narrowed</h2>
-  <p class='nz-sub'>The published scores scale each edition to its own highest and lowest values, so they cannot show change over time. Here each indicator is scaled to its lowest and highest value across all three editions, which puts the editions on one scale from 0 to 6.</p>
-  <div class='nz-pair'>
-    <div id='trend-score'>
-      <h3 class='nz-h3'>All six indicators together</h3>
-      <p class='nz-small'>Score of each country on the common scale. Higher is better. Point at a line to see the country.</p>
-      <ul class='nz-legend' id='trend-legend' style='margin-top:8px'>
-        <li><span class='nz-key c3'></span>Median country</li>
-        <li><span class='nz-key band c3'></span>25th to 75th percentile</li>
-        <li><span class='nz-key'></span>Each country</li>
-      </ul>
-      <div class='nz-chart dash-skeleton' data-draw='fig-trend' data-source='country_scores'></div>
-    </div>
-    <div id='trend-indicators'>
-      <h3 class='nz-h3'>Indicator by indicator</h3>
-      <p class='nz-small' style='margin-bottom:12px'>Countries whose value was better in the 2026 edition than in the 2015 edition, with the median in each.</p>
-      <div class='nz-chart dash-skeleton' data-draw='fig-improved' data-source='indicator_summary'></div>
-    </div>
-  </div>
-  <p class='nz-note' id='trend-caveat'><b>What the trend includes.</b> Each edition used the sources available at the time (Table 1), so part of the change comes from the data and not from change on the ground. The direction is the same in both intervals: <span class='nz-num dash-skeleton' data-draw='tr-higher-a' data-source='trend' data-field='higher_2015_2019' data-row='0'>—</span> countries score higher in 2019 than in 2015, and <span class='nz-num dash-skeleton' data-draw='tr-higher-b' data-source='trend' data-field='higher_2019_2026' data-row='0'>—</span> score higher in 2026 than in 2019.</p>
+<section class='nz-section' id='trend'>
+  <p class='nz-note' id='trend-caveat' style='margin-top:0'><b>How to read these numbers.</b> The published scores scale each edition to its own highest and lowest values, so they cannot show change over time. The common scale uses the lowest and highest value of each indicator across all three editions, and runs from 0 to 6. Each edition used the sources available at the time (Table 1), so part of the change comes from the data and not from change on the ground. The direction is the same in both intervals: <span class='nz-num dash-skeleton' data-draw='tr-higher-a' data-source='trend' data-field='higher_2015_2019' data-row='0'>—</span> countries score higher in 2019 than in 2015, and <span class='nz-num dash-skeleton' data-draw='tr-higher-b' data-source='trend' data-field='higher_2019_2026' data-row='0'>—</span> score higher in 2026 than in 2019.</p>
 </section>
 
 <section class='nz-section nz-card' id='table1'>
