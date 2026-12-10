@@ -63,6 +63,7 @@
 .nz-line { fill: none; stroke: currentColor; color: var(--cds-chart-muted); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; opacity: .6; }
 .nz-line.hot { stroke-width: 2; opacity: 1; }
 .nz-pt { fill: currentColor; color: var(--cds-chart-muted); stroke: var(--nz-surface); stroke-width: 1.5; }
+.nz-pt.open { fill: var(--nz-surface); stroke: currentColor; }
 .nz-ring { fill: var(--nz-surface); stroke: currentColor; stroke-width: 2; color: var(--cds-chart-muted); }
 .nz-arrow { fill: currentColor; color: var(--cds-chart-muted); stroke: var(--nz-surface); stroke-width: 1; stroke-linejoin: round; }
 .nz-band { fill: currentColor; opacity: .14; stroke: none; }
@@ -106,6 +107,7 @@
 .nz-table .band th { text-align: left; color: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding-top: 14px; }
 .nz-table .muted { color: var(--color-fg-muted); }
 .nz-table td.text { white-space: normal; text-align: left; min-width: 220px; }
+.nz-table.dense th, .nz-table.dense td { padding-left: 6px; padding-right: 6px; }
 .nz-table tbody tr:last-child td, .nz-table tbody tr:last-child th { border-bottom: 0; }
 .nz-table .chg.up::before { content: '▲'; color: var(--nz-up); font-size: 8px; margin-right: 5px; vertical-align: 1px; }
 .nz-table .chg.down::before { content: '▼'; color: var(--nz-down); font-size: 8px; margin-right: 5px; vertical-align: 1px; }

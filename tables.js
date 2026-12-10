@@ -47,6 +47,16 @@
   dash.draw('tbl-db-falls', listed('nesni_db', byClimb, (rows) => rows.slice(-5).reverse()));
   dash.draw('tbl-ncd-top10', listed('nesni_ncd', byRank('rank_ncd_2026'), first(10)));
   dash.draw('tbl-ncd-bottom10', listed('nesni_ncd', byRank('rank_ncd_2026'), last(10)));
+  for (const v of ['db', 'ncd']) {
+    dash.draw('tbl-bc-' + v + '-top10', listed('nesni_backcalc', byRank('rank_' + v + '_2026'), first(10)));
+    dash.draw('tbl-bc-' + v + '-bottom10', listed('nesni_backcalc', byRank('rank_' + v + '_2026'), last(10)));
+  }
+
+  dash.draw('tbl-bc-summary', (el) => {
+    const rows = NZ.rows(el, 'backcalc_summary');
+    if (!rows) return;
+    el.replaceChildren(...rows.map((r) => tr(r.id, fields(el).map((field) => (/^(median|spearman)_/.test(field) ? [r[field], fixed(2)] : field === 'back_calculated' ? [r[field], plain, 'l'] : [r[field]])))));
+  });
 
   dash.draw('tbl-overview', (el) => {
     const rows = NZ.rows(el, 'index_overview');
@@ -113,4 +123,5 @@
   };
   sortable('tbl-all', 'rank_wha_2026');
   sortable('tbl-versions', 'rank_ncd_2026');
+  sortable('tbl-backcalc', 'rank_db_2026');
 })();

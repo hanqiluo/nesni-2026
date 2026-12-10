@@ -332,6 +332,8 @@
   dash.draw('fig-agree-b', editions('nesni_wha', 'rank_wha_', 'NeSNI-WHA', 2019, 2026));
   dash.draw('fig-agree-c', editions('nesni_wha', 'rank_wha_', 'NeSNI-WHA', 2015, 2026));
   dash.draw('fig-db-agree', editions('nesni_db', 'rank_db_', 'NeSNI-DB', 2019, 2026));
+  dash.draw('fig-bc-db', editions('nesni_backcalc', 'rank_db_', 'NeSNI-DB', 2015, 2026));
+  dash.draw('fig-bc-ncd', editions('nesni_backcalc', 'rank_ncd_', 'NeSNI-NCD', 2015, 2026));
 
   // Two versions in 2026, among the countries in all three: above the diagonal the country ranks higher in the second version.
   // The dots fill the corners here, so the two sides are named in the legend and not inside the plot.
@@ -356,7 +358,7 @@
     if (!row) return el.replaceChildren(NZ.h('p', 'nz-msg', '—'));
     const W = Math.max(180, el.clientWidth), H = 164, base = H - 24;
     const years = YEARS.filter((year) => row['median_' + year] != null);
-    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${row.label}: median ${years.map((year) => row['median_' + year] + '% in ' + year).join(', ')}.`});
+    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${row.label}: median ${years.map((year) => row['median_' + year] + '% in ' + year + (row['back_' + year] ? ' (back-calculated)' : '')).join(', ')}.`});
     el.replaceChildren(svg);
     const tip = NZ.tip(el);
     // A single edition sits in the middle of the panel; two or three spread over its width.
@@ -373,14 +375,14 @@
     }
     for (const year of years) {
       const cx = x(year), cy = y(row['median_' + year]);
-      svg.append(s('circle', {class: 'nz-pt c3', cx, cy, r: 4.5, style: 'stroke-width:2'}));
+      svg.append(s('circle', {class: 'nz-pt c3' + (row['back_' + year] ? ' open' : ''), cx, cy, r: 4.5, style: 'stroke-width:2'}));
       svg.append(s('text', {class: 'strong halo', x: cx, y: cy - 10, 'text-anchor': 'middle', style: 'font-size:12px'}, row['median_' + year].toFixed(1)));
       svg.append(s('text', {x: cx, y: H - 6, 'text-anchor': 'middle'}, year));
     }
     svg.addEventListener('pointermove', (evt) => {
       const box = svg.getBoundingClientRect(), px = ((evt.clientX - box.left) * W) / box.width;
       const year = years.reduce((best, v) => (Math.abs(x(v) - px) < Math.abs(x(best) - px) ? v : best));
-      tip.show(evt, year + ' edition', [['Median', row['median_' + year].toFixed(1) + '%'], ['25th to 75th percentile', row['iqr_' + year] + '%'], ['Countries', row.n]]);
+      tip.show(evt, year + ' edition', [['Median', row['median_' + year].toFixed(1) + '%'], ['25th to 75th percentile', row['iqr_' + year] + '%'], ['Countries', row.n], ...(row['back_' + year] ? [['Edition', 'back-calculated']] : [])]);
     });
     svg.addEventListener('pointerleave', () => tip.hide());
   };

@@ -178,30 +178,56 @@
 
   dash.calc('extra_indicator_summary', {
     title: 'Additional indicators: median and interquartile range by edition',
-    description: 'Median and 25th to 75th percentile of the indicators used only in NeSNI-DB or NeSNI-NCD, across the countries of that version, for each edition that used the indicator. Editions without the indicator are empty.',
-    inputs: ['nesni_db', 'nesni_ncd'],
-    fn: (db, ncd) => {
+    description: 'Median and 25th to 75th percentile of the indicators used only in NeSNI-DB or NeSNI-NCD, across the countries with all three editions. back_2015 and back_2019 mark the editions where the value is back-calculated: the edition did not use the indicator, and the value is the WHO estimate for 2010 or 2016.',
+    inputs: ['nesni_backcalc'],
+    fn: (countries) => {
       const quantile = (values, p) => {
         const s = values.slice().sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i);
         return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo);
       };
       const round1 = (v) => Math.round(v * 10) / 10;
-      // fields: the column that holds the indicator in each edition that used it.
-      const summary = (indicator, label, version, countries, fields) => {
+      // back: the editions in which the indicator is back-calculated.
+      const summary = (indicator, label, version, back) => {
         const row = {indicator, label, version, n: countries.length};
         for (const year of [2015, 2019, 2026]) {
-          const values = fields[year] ? countries.map((r) => Number(r[fields[year]])) : null;
-          for (const [key, p] of [['median', 0.5], ['q1', 0.25], ['q3', 0.75]]) row[key + '_' + year] = values ? round1(quantile(values, p)) : null;
-          row['iqr_' + year] = values ? row['q1_' + year].toFixed(1) + ' to ' + row['q3_' + year].toFixed(1) : null;
+          const values = countries.map((r) => Number(r[indicator + '_' + year]));
+          for (const [key, p] of [['median', 0.5], ['q1', 0.25], ['q3', 0.75]]) row[key + '_' + year] = round1(quantile(values, p));
+          row['iqr_' + year] = row['q1_' + year].toFixed(1) + ' to ' + row['q3_' + year].toFixed(1);
+          row['back_' + year] = back.includes(year);
         }
         return row;
       };
       return [
-        summary('female_overweight', 'Overweight, women 18 and older', 'NeSNI-DB', db, {2019: 'female_overweight_2019', 2026: 'female_overweight_2026'}),
-        summary('adult_overweight', 'Overweight, adults 18 and older', 'NeSNI-NCD', ncd, {2026: 'adult_overweight'}),
-        summary('diabetes', 'Diabetes, adults 18 and older', 'NeSNI-NCD', ncd, {2026: 'diabetes'}),
-        summary('hypertension', 'Hypertension, adults 30 to 79', 'NeSNI-NCD', ncd, {2026: 'hypertension'}),
+        summary('female_overweight', 'Overweight, women 18 and older', 'NeSNI-DB', [2015]),
+        summary('adult_overweight', 'Overweight, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
+        summary('diabetes', 'Diabetes, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
+        summary('hypertension', 'Hypertension, adults 30 to 79', 'NeSNI-NCD', [2015, 2019]),
       ];
+    },
+  });
+
+  dash.calc('backcalc_summary', {
+    title: 'Three editions of each version: general trend',
+    description: 'For NeSNI-WHA, NeSNI-DB and NeSNI-NCD among the countries with all three editions: the median score in each edition, how many countries score higher or lower in 2026 than in 2015, and the Spearman rank correlation between editions. NeSNI-DB 2015 and NeSNI-NCD 2015 and 2019 are back-calculated.',
+    inputs: ['nesni_wha', 'nesni_backcalc'],
+    fn: (wha, back) => {
+      const median = (values) => {
+        const s = values.slice().sort((a, b) => a - b), i = (s.length - 1) / 2;
+        return (s[Math.floor(i)] + s[Math.ceil(i)]) / 2;
+      };
+      const versions = [['wha', 'NeSNI-WHA', wha, 'None'], ['db', 'NeSNI-DB', back, '2015'], ['ncd', 'NeSNI-NCD', back, '2015 and 2019']];
+      return versions.map(([id, name, rows, back_calculated]) => {
+        const n = rows.length, score = (r, year) => Number(r[id + '_' + year]), rank = (r, year) => Number(r['rank_' + id + '_' + year]);
+        const row = {id, name, back_calculated, n};
+        for (const year of [2015, 2019, 2026]) row['median_' + year] = Math.round(median(rows.map((r) => score(r, year))) * 100) / 100;
+        row.higher = rows.filter((r) => score(r, 2026) > score(r, 2015)).length;
+        row.lower = rows.filter((r) => score(r, 2026) < score(r, 2015)).length;
+        for (const [a, b] of [[2015, 2019], [2019, 2026], [2015, 2026]]) {
+          const d2 = rows.reduce((sum, r) => sum + (rank(r, a) - rank(r, b)) ** 2, 0);
+          row['spearman_' + a + '_' + b] = Math.round((1 - (6 * d2) / (n * (n * n - 1))) * 100) / 100;
+        }
+        return row;
+      });
     },
   });
 
@@ -323,6 +349,8 @@
   NZ.text('rho-db-n', 'rank_agreement', (rows) => rows.find((x) => x.id === 'db_2019_2026')?.n);
   for (const id of ['wha_db', 'wha_ncd', 'db_ncd']) NZ.text('rho-' + id.replace('_', '-'), 'version_agreement', (rows) => rows.find((x) => x.id === id)?.spearman.toFixed(2));
   NZ.text('ver-n', 'version_agreement', (rows) => rows[0]?.n);
+  for (const id of ['db', 'ncd']) NZ.text('rho-bc-' + id, 'backcalc_summary', (rows) => rows.find((x) => x.id === id)?.spearman_2015_2026.toFixed(2));
+  NZ.text('bc-n', 'backcalc_summary', (rows) => rows.find((x) => x.id === 'db')?.n);
   for (const id of ['wha', 'db', 'ncd']) NZ.text('n-' + id, 'index_overview', (rows) => rows.find((x) => x.id === id)?.n);
   for (const kind of ['climb', 'fall']) {
     const row = first((r) => r.kind === kind);
