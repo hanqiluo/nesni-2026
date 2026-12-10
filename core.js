@@ -360,7 +360,6 @@
     NZ.text(kind + '-to', 'extremes', (rows) => row(rows)?.rank_2026);
   }
   for (const [name, field] of [['tr-higher', 'higher'], ['tr-lower', 'lower'], ['tr-higher-a', 'higher_2015_2019'], ['tr-higher-b', 'higher_2019_2026'], ['tr-ind', 'indicators_improved'], ['tr-ind-all', 'indicators'], ['tr-not-improved', 'not_improved'], ['tr-not-improved-medians', 'not_improved_medians']]) NZ.text(name, 'trend', (rows) => rows[0]?.[field]);
-  for (const year of NZ.YEARS) NZ.text('tr-med-' + year, 'trend', (rows) => rows[0]?.['median_' + year].toFixed(2));
   for (const [name, field] of [['tr-gain-low', 'gain_lower_half'], ['tr-gain-high', 'gain_upper_half']]) NZ.text(name, 'trend', (rows) => (rows[0] ? (rows[0][field] > 0 ? '+' : '') + rows[0][field].toFixed(2) : null));
   for (const indicator of ['stunting', 'ebf', 'lbw']) NZ.text('imp-' + indicator, 'indicator_summary', (rows) => rows.find((r) => r.indicator === indicator)?.improved);
 })();
