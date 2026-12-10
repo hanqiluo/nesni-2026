@@ -46,7 +46,7 @@
     <li><b>Indicators:</b> stunting, wasting and overweight in children under 5; anemia in women 15 to 49; low birthweight; exclusive breastfeeding.</li>
     <li><b>Editions:</b> 2015 (Webb et al.), 2019 data (Luo et al., 2020) and this 2026 update.</li>
     <li><b>Countries:</b> the <span class='nz-num' data-draw='sum-n' data-source='summary' data-field='n' data-row='0'>—</span> of <span class='nz-num' data-draw='sum-orig' data-source='summary' data-field='n_original' data-row='0'>—</span> original countries with a score in all three editions.</li>
-    <li><b>Common scale:</b> each indicator is scaled across all three editions, so scores compare over time. Published scores do not.</li>
+    <li><b>Scores over time:</b> each indicator is scaled across all three editions, so scores can be compared over time.</li>
     <li><b>Caution:</b> data sources changed between editions (Table 1), so part of the change is not real change.</li>
   </ul>
 </section>
@@ -272,13 +272,13 @@
   <h2 class='nz-h2'>All countries: rank, rank change and score in each edition</h2>
   <ul class='nz-points'>
     <li>Select a heading to sort. A positive change in rank is a move up.</li>
-    <li><b>Score as published:</b> the 0 to 6 score from each edition. Each edition has its own scale, so do not compare these across editions.</li>
-    <li><b>Common-scale score:</b> the same score with one scale for all three editions. Use it to compare a country over time.</li>
+    <li>Score: 0 to 6, on one scale for all three editions, so it can be compared over time.</li>
+    <li>Ranks come from the scale of each edition (Table 4), so rank and score order can differ slightly.</li>
   </ul>
   <div class='nz-tablewrap scroll'>
     <table class='nz-table' id='table6-grid' data-source='country_scores' data-row-key='iso_code'>
       <thead>
-        <tr><th class='grp' colspan='2'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>Change in rank</th><th class='grp' colspan='3'>Score as published<span class='nz-yrs'>each edition on its own scale</span></th><th class='grp' colspan='3'>Common-scale score<span class='nz-yrs'>one scale for all editions</span></th></tr>
+        <tr><th class='grp' colspan='2'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>Change in rank</th><th class='grp' colspan='3'>Score</th></tr>
         <tr>
           <th data-field='country' aria-sort='none'><button type='button' class='nz-sort' data-sort='country'>Country</button></th>
           <th class='l' data-field='un_region' aria-sort='none'><button type='button' class='nz-sort' data-sort='un_region'>UN region</button></th>
@@ -288,9 +288,6 @@
           <th data-field='rank_change_2015_2019' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_change_2015_2019'>2015–19</button></th>
           <th data-field='rank_change_2019_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_change_2019_2026'>2019–26</button></th>
           <th data-field='rank_change_2015_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='rank_change_2015_2026'>2015–26</button></th>
-          <th data-field='wha_2015' aria-sort='none'><button type='button' class='nz-sort' data-sort='wha_2015'>2015</button></th>
-          <th data-field='wha_2019' aria-sort='none'><button type='button' class='nz-sort' data-sort='wha_2019'>2019</button></th>
-          <th data-field='wha_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='wha_2026'>2026</button></th>
           <th data-field='cs_2015' aria-sort='none'><button type='button' class='nz-sort' data-sort='cs_2015'>2015</button></th>
           <th data-field='cs_2019' aria-sort='none'><button type='button' class='nz-sort' data-sort='cs_2019'>2019</button></th>
           <th data-field='cs_2026' aria-sort='none'><button type='button' class='nz-sort' data-sort='cs_2026'>2026</button></th>
@@ -307,7 +304,7 @@
     <ul>
       <li><b>Score:</b> dimension index = (highest value − country value) / (highest value − lowest value), reversed for exclusive breastfeeding, so 1 is always best. The score is the sum of the six indices. Rank 1 is the highest score.</li>
       <li><b>Sources:</b> 2015 from Webb et al. (2015); 2019 from Luo, Zyba and Webb (2020); 2026 from the Joint Child Malnutrition Estimates, the WHO Global Health Observatory and the UNICEF infant and young child feeding database (Table 1).</li>
-      <li><b>Common-scale score:</b> not in the published papers. Same formula, with each indicator scaled across all three editions. Ranks use the published scores.</li>
+      <li><b>Scores over time:</b> the summary and Table 6 scale each indicator across all three editions, so scores can be compared over time. This is not in the published papers. Ranks and Table 4 use the scale of each edition, as published.</li>
       <li><b>Ranks:</b> 2015 and 2019 ranks are re-computed among the countries that also have a 2026 score, so they can differ from the published ranks. Equal scores share a rank.</li>
       <li><b>What moved a rank:</b> the change, 2015 to 2026, in the dimension index of a country relative to the average country. Positive means it gained on the others, even if its own value did not improve. Changes under 0.02 are shown as held.</li>
       <li><b>NeSNI-DB</b> (adds overweight in adult women): 2019 and 2026 only. Rank agreement is <span class='nz-num' data-draw='rho-db' data-source='rank_agreement' data-field='spearman' data-where='id=db_2019_2026'>—</span> (Spearman) among <span class='nz-num' data-draw='rho-db-n' data-source='rank_agreement' data-field='n' data-where='id=db_2019_2026'>—</span> countries.</li>
