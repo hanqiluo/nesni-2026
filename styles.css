@@ -11,6 +11,7 @@
 .nz-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .nz-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 34px; line-height: 1.15; margin: 6px 0 4px; }
 .nz-tile-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.nz-tile-note b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 .nz-findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .nz-findings .nz-tile-value { font-size: 40px; margin: 0 0 6px; }
 .nz-of { font-family: var(--font-anthropic-sans); font-size: 15px; color: var(--color-fg-muted); }
@@ -57,6 +58,8 @@
 .nz-grid { stroke: var(--cds-chart-grid); stroke-width: 1; }
 .nz-axis { stroke: var(--cds-chart-axis); stroke-width: 1; }
 .nz-ref { stroke: var(--cds-chart-reference); stroke-width: 1; }
+.nz-zone { fill: currentColor; stroke: none; opacity: .08; }
+.nz-chart text .nz-mark { fill: currentColor; font-size: 8px; }
 .nz-line { fill: none; stroke: currentColor; color: var(--cds-chart-muted); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; opacity: .6; }
 .nz-line.hot { stroke-width: 2; opacity: 1; }
 .nz-pt { fill: currentColor; color: var(--cds-chart-muted); stroke: var(--nz-surface); stroke-width: 1.5; }
@@ -81,6 +84,8 @@
 @container (min-width: 500px) { .nz-six { grid-template-columns: repeat(2, 1fr); } }
 @container (min-width: 860px) { .nz-six { grid-template-columns: repeat(3, 1fr); } }
 .nz-pair > *, .nz-three > *, .nz-six > * { min-width: 0; }
+.nz-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 40px; align-items: start; }
+.nz-split > * { min-width: 0; }
 .nz-tablewrap { overflow-x: auto; }
 .nz-tablewrap.scroll { max-height: 520px; overflow-y: auto; }
 .nz-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }

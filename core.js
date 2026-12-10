@@ -157,7 +157,7 @@
 
   dash.calc('region_summary', {
     title: 'Median rank by UN region and edition',
-    description: 'Median NeSNI-WHA rank of the countries in each UN region, in each edition.',
+    description: 'Median NeSNI-WHA rank of the countries in each UN region, in each edition, rounded to a whole rank.',
     inputs: ['nesni_wha'],
     fn: (countries) => {
       const median = (values) => {
@@ -168,7 +168,7 @@
       for (const r of countries) (groups[r.un_region] = groups[r.un_region] || []).push(r);
       return Object.keys(groups).sort().map((un_region) => {
         const row = {un_region, n: groups[un_region].length};
-        for (const year of [2015, 2019, 2026]) row['median_' + year] = median(groups[un_region].map((r) => Number(r['rank_wha_' + year])));
+        for (const year of [2015, 2019, 2026]) row['median_' + year] = Math.round(median(groups[un_region].map((r) => Number(r['rank_wha_' + year]))));
         return row;
       });
     },
@@ -224,7 +224,7 @@
 
   dash.calc('trend', {
     title: 'General trend on a common scale',
-    description: 'Summary of the common-scale scores (see Country scores on a common scale): how many countries score higher or lower in a later edition, the median and quartiles in each edition, the median gain of countries in the lower and upper half of the 2015 ranking, and how many of the six indicators improved at the median between 2015 and 2026.',
+    description: 'Summary of the common-scale scores (see Country scores on a common scale): how many countries score higher or lower in a later edition, the median and quartiles in each edition, the median gain of countries in the lower and upper half of the 2015 ranking, and how many of the six indicators improved at the median between 2015 and 2026, with the name and the 2015 and 2026 medians of any that did not.',
     inputs: ['nesni_wha'],
     fn: (countries) => {
       const IND = ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf'], YEARS = [2015, 2019, 2026];
@@ -267,6 +267,7 @@
       row.indicators = IND.length;
       row.indicators_improved = IND.length - worse.length;
       row.not_improved = worse.map((k) => names[k]).join(' and ');
+      row.not_improved_medians = worse.map((k) => med(k, 2015).toFixed(1) + '% → ' + med(k, 2026).toFixed(1) + '%').join(' and ');
       return [row];
     },
   });
@@ -286,7 +287,7 @@
     NZ.text(kind + '-from', 'extremes', (rows) => row(rows)?.rank_2015);
     NZ.text(kind + '-to', 'extremes', (rows) => row(rows)?.rank_2026);
   }
-  for (const [name, field] of [['tr-higher', 'higher'], ['tr-lower', 'lower'], ['tr-higher-a', 'higher_2015_2019'], ['tr-higher-b', 'higher_2019_2026'], ['tr-ind', 'indicators_improved'], ['tr-ind-all', 'indicators'], ['tr-not-improved', 'not_improved']]) NZ.text(name, 'trend', (rows) => rows[0]?.[field]);
+  for (const [name, field] of [['tr-higher', 'higher'], ['tr-lower', 'lower'], ['tr-higher-a', 'higher_2015_2019'], ['tr-higher-b', 'higher_2019_2026'], ['tr-ind', 'indicators_improved'], ['tr-ind-all', 'indicators'], ['tr-not-improved', 'not_improved'], ['tr-not-improved-medians', 'not_improved_medians']]) NZ.text(name, 'trend', (rows) => rows[0]?.[field]);
   for (const year of NZ.YEARS) NZ.text('tr-med-' + year, 'trend', (rows) => rows[0]?.['median_' + year].toFixed(2));
   for (const [name, field] of [['tr-gain-low', 'gain_lower_half'], ['tr-gain-high', 'gain_upper_half']]) NZ.text(name, 'trend', (rows) => (rows[0] ? (rows[0][field] > 0 ? '+' : '') + rows[0][field].toFixed(2) : null));
   for (const indicator of ['stunting', 'ebf', 'lbw']) NZ.text('imp-' + indicator, 'indicator_summary', (rows) => rows.find((r) => r.indicator === indicator)?.improved);

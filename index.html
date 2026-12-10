@@ -26,7 +26,7 @@
   <div class='nz-card' id='finding-indicators'>
     <p class='nz-tile-value'><span class='nz-big dash-skeleton' data-draw='tr-ind' data-source='trend' data-field='indicators_improved' data-row='0'>—</span> <span class='nz-of'>of <span class='nz-num dash-skeleton' data-draw='tr-ind-all' data-source='trend' data-field='indicators' data-row='0'>—</span></span></p>
     <p class='nz-finding'>indicators improved at the median</p>
-    <p class='nz-tile-note'><span class='nz-num dash-skeleton' data-draw='tr-not-improved' data-source='trend' data-field='not_improved' data-row='0'>—</span> did not</p>
+    <p class='nz-tile-note'>Not improved: <b class='nz-num dash-skeleton' data-draw='tr-not-improved' data-source='trend' data-field='not_improved' data-row='0'>—</b> (median <span class='nz-num dash-skeleton' data-draw='tr-not-improved-medians' data-source='trend' data-field='not_improved_medians' data-row='0'>—</span>)</p>
   </div>
   <div class='nz-card' id='finding-gap'>
     <p class='nz-tile-value'><span class='nz-big dash-skeleton' data-draw='tr-gain-low' data-source='trend' data-field='gain_lower_half' data-row='0'>—</span> <span class='nz-of'>points</span></p>
@@ -159,13 +159,26 @@
 <section class='nz-section nz-card' id='table5'>
   <p class='nz-kicker'>Table 5</p>
   <h2 class='nz-h2'>Median rank by UN region, by edition</h2>
-  <div class='nz-tablewrap'>
-    <table class='nz-table fit' data-source='region_summary' data-row-key='un_region'>
-      <thead><tr><th data-field='un_region'>UN region</th><th data-field='n'>Countries</th><th data-field='median_2015'>2015</th><th data-field='median_2019'>2019</th><th data-field='median_2026'>2026</th></tr></thead>
-      <tbody data-draw='tbl-regions'></tbody>
-    </table>
+  <div class='nz-split'>
+    <div class='nz-tablewrap'>
+      <table class='nz-table fit' data-source='region_summary' data-row-key='un_region'>
+        <thead><tr><th data-field='un_region'>UN region</th><th data-field='n'>Countries</th><th data-field='median_2015'>2015</th><th data-field='median_2019'>2019</th><th data-field='median_2026'>2026</th></tr></thead>
+        <tbody data-draw='tbl-regions'></tbody>
+      </table>
+    </div>
+    <div id='table5-figure'>
+      <ul class='nz-legend' id='table5-legend'>
+        <li><span class='nz-key up'></span>Moved up since 2015</li>
+        <li><span class='nz-key down'></span>Moved down since 2015</li>
+      </ul>
+      <div class='nz-chart dash-skeleton' id='table5-chart' data-draw='fig-regions' data-source='region_summary'></div>
+    </div>
   </div>
-  <p class='nz-foot'>A lower median rank is better. Regions with few countries move more between editions.</p>
+  <ul class='nz-points nz-foot'>
+    <li>A lower median rank is better. Medians are rounded to whole ranks.</li>
+    <li>Chart: one line per region, with rank 1 at the top. Point at a line for the numbers.</li>
+    <li>Regions with few countries move more between editions.</li>
+  </ul>
 </section>
 
 <h2 class='nz-part' id='part-changes'>Part 3 · How ranks changed</h2>
@@ -225,12 +238,12 @@
   <h2 class='nz-h2'>Rank agreement between editions</h2>
   <ul class='nz-points'>
     <li>Each dot is a country: rank in the earlier edition (across) against rank in the later edition (up). Rank 1 is at the top right.</li>
-    <li>On the diagonal: same rank. Above it: moved up. Below it: moved down.</li>
+    <li>Above the diagonal: rank improved. Below it: rank worsened. On it: same rank.</li>
     <li>The two largest moves in each panel are named.</li>
   </ul>
   <ul class='nz-legend' id='fig4-legend'>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt up' cx='7' cy='7' r='4'/></svg>Moved up</li>
-    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt down' cx='7' cy='7' r='4'/></svg>Moved down</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt up' cx='7' cy='7' r='4'/></svg>Rank improved</li>
+    <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt down' cx='7' cy='7' r='4'/></svg>Rank worsened</li>
     <li><svg class='nz-ico' width='14' height='14' viewBox='0 0 14 14' aria-hidden='true'><circle class='nz-pt same' cx='7' cy='7' r='4'/></svg>Same rank</li>
   </ul>
   <div class='nz-three'>
@@ -257,11 +270,15 @@
 <section class='nz-section nz-card' id='table6'>
   <p class='nz-kicker'>Table 6</p>
   <h2 class='nz-h2'>All countries: rank, rank change and score in each edition</h2>
-  <p class='nz-sub'>Select a heading to sort. A positive change is a move up. Only the common-scale score compares across editions.</p>
+  <ul class='nz-points'>
+    <li>Select a heading to sort. A positive change in rank is a move up.</li>
+    <li><b>Score as published:</b> the 0 to 6 score from each edition. Each edition has its own scale, so do not compare these across editions.</li>
+    <li><b>Common-scale score:</b> the same score with one scale for all three editions. Use it to compare a country over time.</li>
+  </ul>
   <div class='nz-tablewrap scroll'>
     <table class='nz-table' id='table6-grid' data-source='country_scores' data-row-key='iso_code'>
       <thead>
-        <tr><th class='grp' colspan='2'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>Change in rank</th><th class='grp' colspan='3'>Published score</th><th class='grp' colspan='3'>Common-scale score</th></tr>
+        <tr><th class='grp' colspan='2'></th><th class='grp' colspan='3'>Rank</th><th class='grp' colspan='3'>Change in rank</th><th class='grp' colspan='3'>Score as published<span class='nz-yrs'>each edition on its own scale</span></th><th class='grp' colspan='3'>Common-scale score<span class='nz-yrs'>one scale for all editions</span></th></tr>
         <tr>
           <th data-field='country' aria-sort='none'><button type='button' class='nz-sort' data-sort='country'>Country</button></th>
           <th class='l' data-field='un_region' aria-sort='none'><button type='button' class='nz-sort' data-sort='un_region'>UN region</button></th>

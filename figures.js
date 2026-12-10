@@ -179,16 +179,101 @@
   dash.draw('fig-climbs', movers('up'));
   dash.draw('fig-falls', movers('down'));
 
+  // Median rank by region: one line per region across the three editions, named at the right.
+  dash.draw('fig-regions', (el) => {
+    const rows = NZ.rows(el, el.dataset.source);
+    if (!rows) return;
+    const total = rows.reduce((sum, r) => sum + Number(r.n), 0);
+    const W = Math.max(260, el.clientWidth), top = 30, H = 300, base = H - 30;
+    const data = rows.map((r) => {
+      const ranks = YEARS.map((year) => Number(r['median_' + year])), change = ranks[0] - ranks[2];
+      return {r, ranks, change, dir: NZ.dir(change)};
+    });
+    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Median NeSNI-WHA rank of each UN region in the 2015, 2019 and 2026 editions. ${data.map((d) => d.r.un_region + ': ' + d.ranks.join(', ')).join('. ')}.`});
+    el.replaceChildren(svg);
+    const tip = NZ.tip(el);
+    // A long region name takes two lines, so the plot keeps its width.
+    const room = Math.max(92, W * 0.3);
+    const wrap = (name) => {
+      const words = name.split(' ');
+      if (words.length < 2 || NZ.measure(svg, [name], 'strong') <= room) return [name];
+      const head = (i) => words.slice(0, i).join(' ');
+      let cut = 1;
+      for (let i = 2; i < words.length; i++) if (Math.abs(head(i).length - name.length / 2) < Math.abs(head(cut).length - name.length / 2)) cut = i;
+      return [head(cut), words.slice(cut).join(' ')];
+    };
+    for (const d of data) d.label = wrap(d.r.un_region);
+    const x0 = 30, x2 = W - NZ.measure(svg, data.flatMap((d) => d.label), 'strong') - 40;
+    const x = NZ.lin(YEARS[0], YEARS[2], x0, x2), y = NZ.lin(1, total, top, base), xs = YEARS.map(x);
+    const points = (d) => d.ranks.map((rk, i) => xs[i] + ',' + y(rk)).join(' ');
+    svg.append(s('text', {x: 0, y: 11}, 'Median rank'));
+    for (const t of ticksFor(total)) {
+      svg.append(s('line', {class: 'nz-grid', x1: x0, x2: x2, y1: y(t), y2: y(t)}));
+      svg.append(s('text', {x: x0 - 8, y: y(t) + 3.5, 'text-anchor': 'end'}, t));
+    }
+    YEARS.forEach((year, i) => {
+      svg.append(s('line', {class: 'nz-axis', x1: xs[i], x2: xs[i], y1: top - 6, y2: base + 6}));
+      svg.append(s('text', {class: 'strong', x: xs[i], y: H - 8, 'text-anchor': 'middle'}, year));
+    });
+    const marks = s('g'), labels = s('g'), hover = s('g', {class: 'nz-hover'});
+    for (const d of data) {
+      marks.append(s('polyline', {class: 'nz-line hot ' + d.dir, points: points(d)}));
+      d.ranks.forEach((rk, i) => marks.append(s('circle', {class: 'nz-pt nz-hotpt ' + d.dir, cx: xs[i], cy: y(rk), r: 4})));
+    }
+    // Names at the right, in 2026 order, nudged apart where two regions end close together.
+    const ends = data.slice().sort((a, b) => a.ranks[2] - b.ranks[2]).map((d) => ({d, y: y(d.ranks[2]), h: d.label.length * 12}));
+    ends.forEach((e, i) => { if (i) e.y = Math.max(e.y, ends[i - 1].y + (ends[i - 1].h + e.h) / 2 + 2); });
+    for (const e of ends) {
+      labels.append(s('text', {x: x2 + 28, y: e.y + 3.5, 'text-anchor': 'end'}, e.d.ranks[2]));
+      e.d.label.forEach((line, i) => labels.append(s('text', {class: 'strong', x: x2 + 34, y: e.y + 3.5 + (i - (e.d.label.length - 1) / 2) * 12}, line)));
+    }
+    svg.append(marks, labels, hover);
+
+    let shown = null;
+    const show = (d) => {
+      if (d === shown) return;
+      shown = d;
+      hover.replaceChildren();
+      svg.classList.toggle('nz-dim', !!d);
+      if (!d) return;
+      hover.append(s('polyline', {class: 'nz-line ' + d.dir, points: points(d)}));
+      d.ranks.forEach((rk, i) => hover.append(s('circle', {class: 'nz-pt ' + d.dir, cx: xs[i], cy: y(rk), r: 5})));
+    };
+    const pick = (px, py) => {
+      if (px > x2 + 6) return (ends.find((e) => Math.abs(e.y - py) <= e.h / 2 + 2) || {}).d || null;
+      if (px < x0 - 6) return null;
+      const i = px <= xs[1] ? 0 : 1, t = Math.max(0, Math.min(1, (px - xs[i]) / (xs[i + 1] - xs[i])));
+      let best = null, bestGap = 12;
+      for (const d of data) {
+        const gap = Math.abs(y(d.ranks[i]) + (y(d.ranks[i + 1]) - y(d.ranks[i])) * t - py);
+        if (gap < bestGap) { bestGap = gap; best = d; }
+      }
+      return best;
+    };
+    svg.addEventListener('pointermove', (evt) => {
+      const box = svg.getBoundingClientRect(), k = W / box.width;
+      const d = pick((evt.clientX - box.left) * k, (evt.clientY - box.top) * k);
+      show(d);
+      if (!d) return tip.hide();
+      tip.show(evt, d.r.un_region, [['Countries', String(d.r.n)], ...YEARS.map((year, i) => [String(year), 'median rank ' + d.ranks[i]]), ['2015 to 2026', NZ.places(d.change)]]);
+    });
+    svg.addEventListener('pointerleave', () => { show(null); tip.hide(); });
+  });
+
   // Rank agreement: rank in one edition against rank in a later one.
   const agree = (from, to) => (el) => {
     const rows = NZ.rows(el, 'nesni_wha');
     if (!rows) return;
     const n = rows.length, W = Math.max(220, Math.min(el.clientWidth, 400));
     const left = 46, bottom = 40, plot = W - left - 12, H = plot + 14 + bottom;
-    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `NeSNI-WHA rank in ${from} against rank in ${to} for ${n} countries. Dots above the diagonal moved up.`});
+    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `NeSNI-WHA rank in ${from} against rank in ${to} for ${n} countries. Dots above the diagonal improved in rank and dots below it worsened.`});
     el.replaceChildren(svg);
     const tip = NZ.tip(el);
     const x = NZ.lin(n, 1, left + 6, left + plot - 6), y = NZ.lin(n, 1, 14 + plot - 6, 14 + 6);
+    // The two sides of the diagonal, lightly tinted: above it the rank improved, below it the rank worsened.
+    const right = left + plot, floor = 14 + plot;
+    svg.append(s('polygon', {class: 'nz-zone up', points: `${left},14 ${right},14 ${left},${floor}`}));
+    svg.append(s('polygon', {class: 'nz-zone down', points: `${right},14 ${right},${floor} ${left},${floor}`}));
     for (const t of ticksFor(n)) {
       svg.append(s('line', {class: 'nz-grid', x1: x(t), x2: x(t), y1: 14, y2: 14 + plot}));
       svg.append(s('line', {class: 'nz-grid', x1: left, x2: left + plot, y1: y(t), y2: y(t)}));
@@ -200,11 +285,23 @@
     svg.append(s('text', {transform: `translate(12 ${14 + plot / 2}) rotate(-90)`, 'text-anchor': 'middle'}, 'Rank in ' + to));
     const pts = rows.map((r) => ({r, a: rank(r, from), b: rank(r, to), cx: x(rank(r, from)), cy: y(rank(r, to)), change: rank(r, from) - rank(r, to)}));
     for (const p of pts) svg.append(s('circle', {class: 'nz-pt ' + NZ.dir(p.change), cx: p.cx, cy: p.cy, r: 3.5, style: 'stroke-width:1'}));
-    const byChange = pts.slice().sort((p, q) => q.change - p.change);
+    const byChange = pts.slice().sort((p, q) => q.change - p.change), named = [];
     for (const [p, up] of [[byChange[0], true], [byChange[byChange.length - 1], false]]) {
       const w = NZ.measure(svg, [p.r.country], 'strong');
       const toLeft = up ? p.cx - 8 - w > left : p.cx + 8 + w > left + plot;
-      svg.append(s('text', {class: 'strong halo', x: toLeft ? p.cx - 8 : p.cx + 8, y: p.cy + (up ? -4 : 11), 'text-anchor': toLeft ? 'end' : 'start'}, p.r.country));
+      const tx = toLeft ? p.cx - 8 : p.cx + 8, ty = p.cy + (up ? -4 : 11);
+      named.push({x0: toLeft ? tx - w : tx, x1: toLeft ? tx : tx + w, y: ty});
+      svg.append(s('text', {class: 'strong halo', x: tx, y: ty, 'text-anchor': toLeft ? 'end' : 'start'}, p.r.country));
+    }
+    // A label in the far corner of each side, moved inward until it is clear of dots and names.
+    for (const [text, dir, step] of [['Rank improved', 'up', 13], ['Rank worsened', 'down', -13]]) {
+      const w = NZ.measure(svg, ['▲ ' + text]), bx0 = dir === 'up' ? left + 8 : right - 8 - w, bx1 = bx0 + w;
+      let by = dir === 'up' ? 14 + 16 : floor - 9;
+      const busy = () => pts.some((p) => p.cx > bx0 - 6 && p.cx < bx1 + 6 && p.cy > by - 15 && p.cy < by + 8) || named.some((b) => b.x1 > bx0 - 4 && b.x0 < bx1 + 4 && Math.abs(b.y - by) < 13);
+      for (let i = 0; i < 6 && busy(); i++) by += step;
+      const label = s('text', {class: 'halo', x: bx0, y: by});
+      label.append(s('tspan', {class: 'nz-mark ' + dir}, dir === 'up' ? '▲ ' : '▼ '), text);
+      svg.append(label);
     }
     const focus = s('circle', {class: 'nz-focus', r: 6.5, visibility: 'hidden'});
     svg.append(focus);
