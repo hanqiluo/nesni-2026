@@ -255,7 +255,7 @@
       const d = pick((evt.clientX - box.left) * k, (evt.clientY - box.top) * k);
       show(d);
       if (!d) return tip.hide();
-      tip.show(evt, d.r.un_region, [['Countries', String(d.r.n)], ...YEARS.map((year, i) => [String(year), 'median rank ' + d.ranks[i]]), ['2015 to 2026', NZ.places(d.change)]]);
+      tip.show(evt, d.r.un_region, [['Countries', String(d.r.n)], ...YEARS.map((year, i) => [String(year), 'median rank ' + d.ranks[i]]), ['2015 to 2026', d.r.change_label]]);
     });
     svg.addEventListener('pointerleave', () => { show(null); tip.hide(); });
   });

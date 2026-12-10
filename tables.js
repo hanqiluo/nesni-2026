@@ -35,7 +35,7 @@
   dash.draw('tbl-regions', (el) => {
     const rows = NZ.rows(el, 'region_summary');
     if (!rows) return;
-    el.replaceChildren(...rows.map((r) => tr(r.un_region, [[r.un_region], [r.n], [r.median_2015], [r.median_2019], [r.median_2026]])));
+    el.replaceChildren(...rows.map((r) => tr(r.un_region, [[r.un_region], [r.n], [r.median_2015], [r.median_2019], [r.median_2026], [r.change_label, plain, 'chg ' + NZ.dir(r.change)]])));
   });
 
   dash.draw('tbl-notscored', (el) => {

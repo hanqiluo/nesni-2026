@@ -157,7 +157,7 @@
 
   dash.calc('region_summary', {
     title: 'Median rank by UN region and edition',
-    description: 'Median NeSNI-WHA rank of the countries in each UN region, in each edition, rounded to a whole rank.',
+    description: 'Median NeSNI-WHA rank of the countries in each UN region, in each edition, rounded to a whole rank, with the change from 2015 to 2026 (positive when the median rank improved).',
     inputs: ['nesni_wha'],
     fn: (countries) => {
       const median = (values) => {
@@ -169,6 +169,8 @@
       return Object.keys(groups).sort().map((un_region) => {
         const row = {un_region, n: groups[un_region].length};
         for (const year of [2015, 2019, 2026]) row['median_' + year] = Math.round(median(groups[un_region].map((r) => Number(r['rank_wha_' + year]))));
+        row.change = row.median_2015 - row.median_2026;
+        row.change_label = row.change > 0 ? 'Improved by ' + row.change : row.change < 0 ? 'Worsened by ' + -row.change : 'No change';
         return row;
       });
     },
