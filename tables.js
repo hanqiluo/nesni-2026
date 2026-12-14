@@ -61,10 +61,10 @@
   dash.draw('tbl-overview', (el) => {
     const rows = NZ.rows(el, 'index_overview');
     if (!rows) return;
-    el.replaceChildren(...rows.map((r) => tr(r.id, [[r.name], [r.indicators, plain, 'text'], [r.editions, plain, 'l'], [r.n], [r.score_range]])));
+    el.replaceChildren(...rows.map((r) => tr(r.id, fields(el).map((field) => [r[field], plain, field === 'indicators' ? 'text' : /editions|back_calculated/.test(field) ? 'l' : '']))));
   });
 
-  // Table 2: the six NeSNI-WHA indicators, then the additional ones. A back-calculated median carries the class back.
+  // Indicator medians: the six NeSNI-WHA indicators, then the additional ones. A back-calculated median carries the class back.
   const indicators = (additional) => (el) => {
     const rows = NZ.rows(el, 'indicator_summary');
     if (!rows) return;
@@ -127,5 +127,6 @@
   };
   sortable('tbl-all', 'rank_wha_2026');
   sortable('tbl-versions', 'rank_ncd_2026');
-  sortable('tbl-backcalc', 'rank_db_2026');
+  sortable('tbl-bc-db-all', 'rank_db_2026');
+  sortable('tbl-bc-ncd-all', 'rank_ncd_2026');
 })();

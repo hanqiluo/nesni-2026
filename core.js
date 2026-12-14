@@ -216,12 +216,12 @@
 
   dash.calc('index_overview', {
     title: 'Three versions of the index',
-    description: 'The indicators, editions, number of countries and score range of NeSNI-WHA, NeSNI-DB and NeSNI-NCD. Countries are those with a score in every edition of that version.',
-    inputs: ['nesni_wha', 'nesni_db', 'nesni_ncd'],
-    fn: (wha, db, ncd) => [
-      {id: 'wha', name: 'NeSNI-WHA', indicators: 'Stunting, wasting, childhood overweight, anemia, low birthweight, exclusive breastfeeding', editions: '2015, 2019, 2026', n: wha.length, score_range: '0 to 6'},
-      {id: 'db', name: 'NeSNI-DB', indicators: 'The six above, plus overweight in adult women', editions: '2019, 2026', n: db.length, score_range: '0 to 7'},
-      {id: 'ncd', name: 'NeSNI-NCD', indicators: 'Stunting, wasting, childhood overweight, anemia, plus adult overweight, diabetes and hypertension', editions: '2026', n: ncd.length, score_range: '0 to 7'},
+    description: 'The indicators, published and back-calculated editions, number of countries and score range of NeSNI-WHA, NeSNI-DB and NeSNI-NCD. n_three counts the countries with a score in all three editions, published or back-calculated; n counts those with a score in every published edition of that version.',
+    inputs: ['nesni_wha', 'nesni_db', 'nesni_ncd', 'nesni_backcalc'],
+    fn: (wha, db, ncd, back) => [
+      {id: 'wha', name: 'NeSNI-WHA', indicators: 'Stunting, wasting, childhood overweight, anemia, low birthweight, exclusive breastfeeding', editions: '2015, 2019, 2026', back_calculated: 'None', n_three: wha.length, n: wha.length, score_range: '0 to 6'},
+      {id: 'db', name: 'NeSNI-DB', indicators: 'The six above, plus overweight in adult women', editions: '2019, 2026', back_calculated: '2015', n_three: back.length, n: db.length, score_range: '0 to 7'},
+      {id: 'ncd', name: 'NeSNI-NCD', indicators: 'Stunting, wasting, childhood overweight, anemia, plus adult overweight, diabetes and hypertension', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 7'},
     ],
   });
 
@@ -329,7 +329,7 @@
   NZ.text('rho-db-n', 'rank_agreement', (rows) => rows.find((x) => x.id === 'db_2019_2026')?.n);
   for (const id of ['wha_db', 'wha_ncd', 'db_ncd']) NZ.text('rho-' + id.replace('_', '-'), 'version_agreement', (rows) => rows.find((x) => x.id === id)?.spearman.toFixed(2));
   NZ.text('ver-n', 'version_agreement', (rows) => rows[0]?.n);
-  for (const id of ['db', 'ncd']) NZ.text('rho-bc-' + id, 'backcalc_summary', (rows) => rows.find((x) => x.id === id)?.spearman_2015_2026.toFixed(2));
+  for (const id of ['db', 'ncd']) for (const [panel, years] of [['a', '2015_2019'], ['b', '2019_2026'], ['c', '2015_2026']]) NZ.text('rho-bc-' + id + '-' + panel, 'backcalc_summary', (rows) => rows.find((x) => x.id === id)?.['spearman_' + years].toFixed(2));
   NZ.text('bc-n', 'backcalc_summary', (rows) => rows.find((x) => x.id === 'db')?.n);
   for (const id of ['wha', 'db', 'ncd']) NZ.text('n-' + id, 'index_overview', (rows) => rows.find((x) => x.id === id)?.n);
   for (const kind of ['climb', 'fall']) {

@@ -346,8 +346,7 @@
   dash.draw('fig-agree-b', editions('nesni_wha', 'rank_wha_', 'NeSNI-WHA', 2019, 2026));
   dash.draw('fig-agree-c', editions('nesni_wha', 'rank_wha_', 'NeSNI-WHA', 2015, 2026));
   dash.draw('fig-db-agree', editions('nesni_db', 'rank_db_', 'NeSNI-DB', 2019, 2026));
-  dash.draw('fig-bc-db', editions('nesni_backcalc', 'rank_db_', 'NeSNI-DB', 2015, 2026));
-  dash.draw('fig-bc-ncd', editions('nesni_backcalc', 'rank_ncd_', 'NeSNI-NCD', 2015, 2026));
+  for (const [v, name] of [['db', 'NeSNI-DB'], ['ncd', 'NeSNI-NCD']]) for (const [panel, from, to] of [['a', 2015, 2019], ['b', 2019, 2026], ['c', 2015, 2026]]) dash.draw('fig-bc-' + v + '-' + panel, editions('nesni_backcalc', 'rank_' + v + '_', name, from, to));
 
   // Two versions in 2026, among the countries in all three: above the diagonal the country ranks higher in the second version.
   // The dots fill the corners here, so the two sides are named in the legend and not inside the plot.
