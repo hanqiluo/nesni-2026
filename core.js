@@ -158,7 +158,7 @@
         summary(wha, 'wasting', 'Wasting, children under 5', 'NeSNI-WHA', []),
         summary(wha, 'overweight', 'Overweight, children under 5', 'NeSNI-WHA', []),
         summary(wha, 'anemia', 'Anemia, women 15 to 49 years', 'NeSNI-WHA', []),
-        summary(wha, 'lbw', 'Low birthweight, newborns', 'NeSNI-WHA', []),
+        summary(wha, 'lbw', 'Low birthweight', 'NeSNI-WHA', []),
         summary(wha, 'ebf', 'Exclusive breastfeeding, infants 0 to 5 months', 'NeSNI-WHA', []),
         summary(backcalc, 'female_overweight', 'Overweight, women 18 and older', 'NeSNI-DB', [2015]),
         summary(backcalc, 'adult_overweight', 'Overweight, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
@@ -219,8 +219,8 @@
     description: 'The indicators common to all three versions (common) and the other indicators of each version (specific), the published and back-calculated editions, number of countries and score range of NeSNI-WHA, NeSNI-DB and NeSNI-NCD. n_three counts the countries with a score in all three editions, published or back-calculated; n counts those with a score in every published edition of that version.',
     inputs: ['nesni_wha', 'nesni_db', 'nesni_ncd', 'nesni_backcalc'],
     fn: (wha, db, ncd, back) => [
-      {id: 'wha', name: 'NeSNI-WHA', specific: 'Low birthweight in newborns, exclusive breastfeeding in infants', editions: '2015, 2019, 2026', back_calculated: 'None', n_three: wha.length, n: wha.length, score_range: '0 to 6'},
-      {id: 'db', name: 'NeSNI-DB', specific: 'Low birthweight in newborns, exclusive breastfeeding in infants, overweight in adult women', editions: '2019, 2026', back_calculated: '2015', n_three: back.length, n: db.length, score_range: '0 to 7'},
+      {id: 'wha', name: 'NeSNI-WHA', specific: 'Low birthweight, exclusive breastfeeding in infants', editions: '2015, 2019, 2026', back_calculated: 'None', n_three: wha.length, n: wha.length, score_range: '0 to 6'},
+      {id: 'db', name: 'NeSNI-DB', specific: 'Low birthweight, exclusive breastfeeding in infants, overweight in adult women', editions: '2019, 2026', back_calculated: '2015', n_three: back.length, n: db.length, score_range: '0 to 7'},
       {id: 'ncd', name: 'NeSNI-NCD', specific: 'Adult overweight, adult diabetes, adult hypertension', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 7'},
     ].map((row) => ({common: 'Child stunting, child wasting, child overweight, anemia in women', ...row})), // the four indicators every version uses
   });
@@ -312,7 +312,7 @@
       const bottom = scored.filter((c) => c.rank > countries.length / 2), top = scored.filter((c) => c.rank <= countries.length / 2);
       const rose = (half) => half.filter((c) => c[2026] > c[2015]).length;
       Object.assign(row, {n_bottom_half: bottom.length, higher_bottom_half: rose(bottom), n_top_half: top.length, higher_top_half: rose(top), lower_top_half: top.filter((c) => c[2026] < c[2015]).length});
-      const names = {stunting: 'Child stunting', wasting: 'Child wasting', overweight: 'Child overweight', anemia: 'Anemia in women', lbw: 'Low birthweight in newborns', ebf: 'Exclusive breastfeeding in infants'};
+      const names = {stunting: 'Child stunting', wasting: 'Child wasting', overweight: 'Child overweight', anemia: 'Anemia in women', lbw: 'Low birthweight', ebf: 'Exclusive breastfeeding in infants'};
       const med = (k, y) => quantile(countries.map((r) => Number(r[k + '_' + y])), 0.5);
       const worse = IND.filter((k) => (k === 'ebf' ? med(k, 2026) <= med(k, 2015) : med(k, 2026) >= med(k, 2015)));
       row.indicators = IND.length;

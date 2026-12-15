@@ -6,7 +6,7 @@
   const ticksFor = (n) => [1, 20, 40, 60, 80, 100, 120, 140, 160].filter((t) => t <= n);
   // What moved a rank. Each indicator is marked by its own change (improved or worsened; lower is better, except for breastfeeding)
   // and listed under its effect on the rank, which follows the change relative to other countries. The main reason comes first.
-  const WHY = [['stunting', 'Child stunting'], ['wasting', 'Child wasting'], ['overweight', 'Child overweight'], ['anemia', 'Anemia in women'], ['lbw', 'Low birthweight in newborns'], ['ebf', 'Exclusive breastfeeding in infants']];
+  const WHY = [['stunting', 'Child stunting'], ['wasting', 'Child wasting'], ['overweight', 'Child overweight'], ['anemia', 'Anemia in women'], ['lbw', 'Low birthweight'], ['ebf', 'Exclusive breastfeeding in infants']];
   const EFFECT = {up: 'Raised the rank', down: 'Lowered the rank', same: 'Little effect on the rank'};
   const reasons = (r, change) => {
     if (r.why_stunting == null) return [];
