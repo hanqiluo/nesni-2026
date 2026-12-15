@@ -16,7 +16,7 @@
 .nz-findings .nz-tile-value { font-size: 40px; margin: 0 0 6px; }
 .nz-of { font-family: var(--font-anthropic-sans); font-size: 15px; color: var(--color-fg-muted); }
 .nz-finding { font-weight: var(--cds-font-weight-medium); line-height: 1.35; margin-bottom: 6px; }
-.nz-chart .nz-tip { max-width: 330px; }
+.nz-chart .nz-tip { max-width: min(410px, 100%); }
 .nz-tip-key { margin-top: 6px; color: var(--cds-text-secondary); font-size: 10.5px; }
 .nz-tip-head { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--cds-border); color: var(--cds-text-secondary); font-size: 11px; }
 .nz-tip-sub { margin-top: 5px; color: var(--cds-text-secondary); font-size: 11px; }
@@ -135,6 +135,7 @@ th[aria-sort='descending'] .nz-sort::after { content: '↓'; opacity: 1; }
 .nz-table.wrap .mark { text-align: center; min-width: 0; padding-left: 6px; padding-right: 6px; }
 .nz-yrs { display: block; margin-top: 2px; font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg-muted); }
 .nz-table.corr thead th { white-space: normal; min-width: 62px; }
+.nz-table.rowwrap tbody th:first-child { white-space: normal; min-width: 140px; }
 .nz-table .stars { display: inline-block; width: 3ch; text-align: left; color: var(--color-fg-muted); }
 .nz-two-by { max-width: 560px; }
 .nz-two-by td { font-size: 20px; font-family: var(--font-anthropic-serif); }
