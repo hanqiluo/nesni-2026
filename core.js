@@ -221,8 +221,8 @@
     fn: (wha, db, ncd, back) => [
       {id: 'wha', name: 'NeSNI-WHA', specific: 'Low birthweight, exclusive breastfeeding', editions: '2015, 2019, 2026', back_calculated: 'None', n_three: wha.length, n: wha.length, score_range: '0 to 6'},
       {id: 'db', name: 'NeSNI-DB', specific: 'Low birthweight, exclusive breastfeeding, overweight in adult women', editions: '2019, 2026', back_calculated: '2015', n_three: back.length, n: db.length, score_range: '0 to 7'},
-      {id: 'ncd', name: 'NeSNI-NCD', specific: 'Adult overweight, diabetes, hypertension', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 7'},
-    ].map((row) => ({common: 'Stunting, wasting, childhood overweight, anemia', ...row})), // the four indicators every version uses
+      {id: 'ncd', name: 'NeSNI-NCD', specific: 'Overweight, diabetes and hypertension in adults', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 7'},
+    ].map((row) => ({common: 'Stunting, wasting and overweight in children under 5; anemia in women 15 to 49', ...row})), // the four indicators every version uses
   });
 
   dash.calc('versions_2026', {
