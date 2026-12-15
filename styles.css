@@ -110,11 +110,13 @@
 .nz-table th:first-child, .nz-table td:first-child, .nz-table .l { text-align: left; }
 .nz-table thead th { position: sticky; top: 0; z-index: 1; background: var(--color-panel); color: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); vertical-align: bottom; }
 .nz-table thead .grp { text-align: center; border-bottom: 0; padding-bottom: 0; }
+.nz-table thead .grp.l { text-align: left; }
 .nz-table tbody th { font-weight: var(--cds-font-weight-medium); }
 .nz-table .band th { text-align: left; color: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding-top: 14px; }
 .nz-table .muted { color: var(--color-fg-muted); }
 .nz-table td.text { white-space: normal; text-align: left; min-width: 220px; }
 .nz-table.dense th, .nz-table.dense td { padding-left: 6px; padding-right: 6px; }
+.nz-table.dense td.text { min-width: 150px; }
 /* The mark hangs outside the number, so the digits stay aligned with the other rows. */
 .nz-table td.back::after { content: '*'; display: inline-block; width: 0; }
 .nz-table tbody tr:last-child td, .nz-table tbody tr:last-child th { border-bottom: 0; }

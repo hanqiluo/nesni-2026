@@ -61,7 +61,7 @@
   dash.draw('tbl-overview', (el) => {
     const rows = NZ.rows(el, 'index_overview');
     if (!rows) return;
-    el.replaceChildren(...rows.map((r) => tr(r.id, fields(el).map((field) => [r[field], plain, field === 'indicators' ? 'text' : /editions|back_calculated/.test(field) ? 'l' : '']))));
+    el.replaceChildren(...rows.map((r) => tr(r.id, fields(el).map((field) => [r[field], plain, /^(common|specific)$/.test(field) ? 'text' : /editions|back_calculated/.test(field) ? 'l' : '']))));
   });
 
   // Indicator medians: the six NeSNI-WHA indicators, then the additional ones. A back-calculated median carries the class back.

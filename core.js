@@ -216,13 +216,13 @@
 
   dash.calc('index_overview', {
     title: 'Three versions of the index',
-    description: 'The indicators, published and back-calculated editions, number of countries and score range of NeSNI-WHA, NeSNI-DB and NeSNI-NCD. n_three counts the countries with a score in all three editions, published or back-calculated; n counts those with a score in every published edition of that version.',
+    description: 'The indicators common to all three versions (common) and the other indicators of each version (specific), the published and back-calculated editions, number of countries and score range of NeSNI-WHA, NeSNI-DB and NeSNI-NCD. n_three counts the countries with a score in all three editions, published or back-calculated; n counts those with a score in every published edition of that version.',
     inputs: ['nesni_wha', 'nesni_db', 'nesni_ncd', 'nesni_backcalc'],
     fn: (wha, db, ncd, back) => [
-      {id: 'wha', name: 'NeSNI-WHA', indicators: 'Stunting, wasting, childhood overweight, anemia, low birthweight, exclusive breastfeeding', editions: '2015, 2019, 2026', back_calculated: 'None', n_three: wha.length, n: wha.length, score_range: '0 to 6'},
-      {id: 'db', name: 'NeSNI-DB', indicators: 'The six above, plus overweight in adult women', editions: '2019, 2026', back_calculated: '2015', n_three: back.length, n: db.length, score_range: '0 to 7'},
-      {id: 'ncd', name: 'NeSNI-NCD', indicators: 'Stunting, wasting, childhood overweight, anemia, plus adult overweight, diabetes and hypertension', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 7'},
-    ],
+      {id: 'wha', name: 'NeSNI-WHA', specific: 'Low birthweight, exclusive breastfeeding', editions: '2015, 2019, 2026', back_calculated: 'None', n_three: wha.length, n: wha.length, score_range: '0 to 6'},
+      {id: 'db', name: 'NeSNI-DB', specific: 'Low birthweight, exclusive breastfeeding, overweight in adult women', editions: '2019, 2026', back_calculated: '2015', n_three: back.length, n: db.length, score_range: '0 to 7'},
+      {id: 'ncd', name: 'NeSNI-NCD', specific: 'Adult overweight, diabetes, hypertension', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 7'},
+    ].map((row) => ({common: 'Stunting, wasting, childhood overweight, anemia', ...row})), // the four indicators every version uses
   });
 
   dash.calc('versions_2026', {
