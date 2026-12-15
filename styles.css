@@ -117,6 +117,7 @@
 .nz-table td.text { white-space: normal; text-align: left; min-width: 220px; }
 .nz-table.dense th, .nz-table.dense td { padding-left: 6px; padding-right: 6px; }
 .nz-table.dense td.text { min-width: 150px; }
+.nz-table.dense thead .nz-yrs { white-space: normal; text-wrap: balance; }
 /* The mark hangs outside the number, so the digits stay aligned with the other rows. */
 .nz-table td.back::after { content: '*'; display: inline-block; width: 0; }
 .nz-table tbody tr:last-child td, .nz-table tbody tr:last-child th { border-bottom: 0; }

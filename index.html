@@ -99,8 +99,8 @@
   <div class='nz-tablewrap'>
     <table class='nz-table dense' data-source='index_overview' data-row-key='id'>
       <thead>
-        <tr><th class='grp'></th><th class='grp l' colspan='2'>Indicators</th><th class='grp' colspan='2'>Editions</th><th class='grp' colspan='2'>Countries</th><th class='grp'></th></tr>
-        <tr><th data-field='name'>Version</th><th class='l' data-field='common'>Common to all three</th><th class='l' data-field='specific'>Specific to this index</th><th class='l' data-field='editions'>Published</th><th class='l' data-field='back_calculated'>Back-calculated</th><th data-field='n_three'>All three editions</th><th data-field='n'>Published editions</th><th data-field='score_range'>Score</th></tr>
+        <tr><th class='grp'></th><th class='grp l' colspan='2'>Indicators</th><th class='grp' colspan='2'>Editions</th><th class='grp' colspan='2'>Countries with a score in</th><th class='grp'></th></tr>
+        <tr><th data-field='name'>Version</th><th class='l' data-field='common'>Common to all three</th><th class='l' data-field='specific'>Specific to this index</th><th class='l' data-field='editions'>Published</th><th class='l' data-field='back_calculated'>Back-calculated</th><th data-field='n_three'>All three editions<span class='nz-yrs'>Published and back-calculated</span></th><th data-field='n'>Published editions<span class='nz-yrs'>Back-calculated left out</span></th><th data-field='score_range'>Score</th></tr>
       </thead>
       <tbody data-draw='tbl-overview'></tbody>
     </table>
@@ -109,7 +109,8 @@
     <li><b>NeSNI-DB</b> (double burden): undernutrition and overweight in adult women in one score.</li>
     <li><b>NeSNI-NCD:</b> adds diet-related disease in adults. Without low birthweight and exclusive breastfeeding it covers more countries, including high-income ones. The name is a working name.</li>
     <li><b>Back-calculated editions</b> were not published. Child and anemia values are those the edition used; adult values are WHO estimates for 2010 (2015 edition) and 2016 (2019 edition); see Table 1.</li>
-    <li><b>Countries:</b> those with a score in all three editions, and those with a score in every published edition of that version.</li>
+    <li><b>All three editions:</b> countries with a score in 2015, 2019 and 2026, back-calculated editions included. They are the same countries for every version, and most tables and figures use them.</li>
+    <li><b>Published editions:</b> countries with a score in every edition listed under Published; back-calculated editions are left out. More countries, fewer editions (Tables 10, 13 and 15; Figures 6 and 8).</li>
     <li>Parts 2 to 4 take one version each. Part 5 compares the three.</li>
   </ul>
 </section>
