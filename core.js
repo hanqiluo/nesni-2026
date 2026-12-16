@@ -189,6 +189,19 @@
     },
   });
 
+  // Hypertension, 2015 to 2026: where the countries with a lower value are, and how many fell by less than 1 point (note under Table 3).
+  dash.calc('hypertension_change', {
+    title: 'Hypertension change by region, 2015 to 2026',
+    description: 'Among the countries with all three editions: how many have a lower hypertension prevalence in 2026 than in 2015 (lower), how many of those fell by less than 1 percentage point (small), and the number of countries, those lower in Africa and those higher in Asia.',
+    inputs: ['nesni_backcalc'],
+    fn: (countries) => {
+      const change = (r) => Math.round((Number(r.hypertension_2026) - Number(r.hypertension_2015)) * 10) / 10;
+      const region = (name) => countries.filter((r) => r.un_region === name);
+      const africa = region('Africa'), asia = region('Asia'), lower = countries.filter((r) => change(r) < 0);
+      return [{lower: lower.length, small: lower.filter((r) => change(r) > -1).length, n_africa: africa.length, lower_africa: africa.filter((r) => change(r) < 0).length, n_asia: asia.length, higher_asia: asia.filter((r) => change(r) > 0).length}];
+    },
+  });
+
   dash.calc('backcalc_summary', {
     title: 'Three editions of each version: general trend',
     description: 'For NeSNI-WHA, NeSNI-DB and NeSNI-NCD among the countries with all three editions: the median score in each edition, how many countries score higher or lower in 2026 than in 2015, and the Spearman rank correlation between editions. NeSNI-DB 2015 and NeSNI-NCD 2015 and 2019 are back-calculated.',
@@ -331,6 +344,7 @@
   NZ.text('ver-n', 'version_agreement', (rows) => rows[0]?.n);
   for (const id of ['db', 'ncd']) for (const [panel, years] of [['a', '2015_2019'], ['b', '2019_2026'], ['c', '2015_2026']]) NZ.text('rho-bc-' + id + '-' + panel, 'backcalc_summary', (rows) => rows.find((x) => x.id === id)?.['spearman_' + years].toFixed(2));
   NZ.text('bc-n', 'backcalc_summary', (rows) => rows.find((x) => x.id === 'db')?.n);
+  for (const [name, field] of [['hyp-lower', 'lower'], ['hyp-small', 'small'], ['hyp-africa', 'lower_africa'], ['hyp-africa-n', 'n_africa'], ['hyp-asia', 'higher_asia'], ['hyp-asia-n', 'n_asia']]) NZ.text(name, 'hypertension_change', (rows) => rows[0]?.[field]);
   for (const id of ['wha', 'db', 'ncd']) NZ.text('n-' + id, 'index_overview', (rows) => rows.find((x) => x.id === id)?.n);
   for (const kind of ['climb', 'fall']) {
     const row = first((r) => r.kind === kind);
