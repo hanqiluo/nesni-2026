@@ -194,7 +194,7 @@
   dash.draw('fig-falls', movers('down'));
 
   // Median rank by region: one line per region across the three editions, named at the right.
-  dash.draw('fig-regions', (el) => {
+  const regionChart = (el) => {
     const rows = NZ.rows(el, el.dataset.source);
     if (!rows) return;
     const total = rows.reduce((sum, r) => sum + Number(r.n), 0);
@@ -203,7 +203,7 @@
       const ranks = YEARS.map((year) => Number(r['median_' + year])), change = ranks[0] - ranks[2];
       return {r, ranks, change, dir: NZ.dir(change)};
     });
-    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Median NeSNI-WHA rank of each UN region in the 2015, 2019 and 2026 editions. ${data.map((d) => d.r.un_region + ': ' + d.ranks.join(', ')).join('. ')}.`});
+    const svg = s('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Median ${{region_summary_db: 'NeSNI-DB', region_summary_ncd: 'NeSNI-NCD'}[el.dataset.source] || 'NeSNI-WHA'} rank of each UN region in the 2015, 2019 and 2026 editions. ${data.map((d) => d.r.un_region + ': ' + d.ranks.join(', ')).join('. ')}.`});
     el.replaceChildren(svg);
     const tip = NZ.tip(el);
     // A long region name takes two lines, so the plot keeps its width.
@@ -272,7 +272,8 @@
       tip.show(evt, d.r.un_region, [['Countries', String(d.r.n)], ...YEARS.map((year, i) => [String(year), 'median rank ' + d.ranks[i]]), ['2015 to 2026', d.r.change_label]]);
     });
     svg.addEventListener('pointerleave', () => { show(null); tip.hide(); });
-  });
+  };
+  for (const name of ['fig-regions', 'fig-regions-db', 'fig-regions-ncd']) dash.draw(name, regionChart);
 
   // Rank agreement: rank in one edition against rank in a later one.
   // Two rankings of the same countries, one dot per country. o.x and o.y name the two rank fields.

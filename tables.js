@@ -74,11 +74,15 @@
   dash.draw('tbl-indicators', indicators(false));
   dash.draw('tbl-indicators-extra', indicators(true));
 
-  dash.draw('tbl-regions', (el) => {
-    const rows = NZ.rows(el, 'region_summary');
+  // Median rank by region, one table per version.
+  const regions = (source) => (el) => {
+    const rows = NZ.rows(el, source);
     if (!rows) return;
     el.replaceChildren(...rows.map((r) => tr(r.un_region, [[r.un_region], [r.n], [r.median_2015], [r.median_2019], [r.median_2026], [r.change_label, plain, 'chg ' + NZ.dir(r.change)]])));
-  });
+  };
+  dash.draw('tbl-regions', regions('region_summary'));
+  dash.draw('tbl-regions-db', regions('region_summary_db'));
+  dash.draw('tbl-regions-ncd', regions('region_summary_ncd'));
 
   dash.draw('tbl-notscored', (el) => {
     const rows = NZ.rows(el, 'nesni_wha_not_scored');

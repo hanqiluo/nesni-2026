@@ -113,7 +113,7 @@
     <li><b>NeSNI-NCD:</b> adds diet-related disease: overweight, diabetes and hypertension in adults, and cardiovascular disease. Without low birthweight and exclusive breastfeeding it covers more countries, including high-income ones. The name is a working name.</li>
     <li><b>Back-calculated editions</b> were not published. Child and anemia values are those the edition used; adult values are WHO estimates, and cardiovascular disease GBD estimates, for 2010 (2015 edition) and 2016 (2019 edition); see Table 1.</li>
     <li><b>Comparing the three editions:</b> the <span class='nz-num' data-draw='n-wha' data-source='index_overview' data-field='n' data-where='id=wha'>—</span> countries with a score in 2015, 2019 and 2026, back-calculated editions included. The same countries for every version. All comparisons over time use them, and ranks are among them.</li>
-    <li><b>Ranking more countries:</b> every country with a score in the published editions: <span class='nz-num' data-draw='n-db' data-source='index_overview' data-field='n' data-where='id=db'>—</span> for NeSNI-DB (2019 and 2026), <span class='nz-num' data-draw='n-ncd' data-source='index_overview' data-field='n' data-where='id=ncd'>—</span> for NeSNI-NCD (2026). Used only to show the ranking among more countries (Tables 10, 13 and 15; Figures 6 and 8).</li>
+    <li><b>Ranking more countries:</b> every country with a score in the published editions: <span class='nz-num' data-draw='n-db' data-source='index_overview' data-field='n' data-where='id=db'>—</span> for NeSNI-DB (2019 and 2026), <span class='nz-num' data-draw='n-ncd' data-source='index_overview' data-field='n' data-where='id=ncd'>—</span> for NeSNI-NCD (2026). Used only to show the ranking among more countries (Tables 11, 15 and 17; Figures 6 and 8).</li>
     <li>Parts 2 to 4 take one version each. Part 5 compares the three.</li>
   </ul>
 </section>
@@ -371,6 +371,31 @@
   </ul>
 </section>
 
+<section class='nz-section nz-card' id='db-regions'>
+  <p class='nz-kicker'>Table 9</p>
+  <h2 class='nz-h2'>NeSNI-DB: median rank by UN region, by edition</h2>
+  <div class='nz-split'>
+    <div class='nz-tablewrap'>
+      <table class='nz-table fit' data-source='region_summary_db' data-row-key='un_region'>
+        <thead><tr><th data-field='un_region'>UN region</th><th data-field='n'>Countries</th><th data-field='median_2015'>2015*</th><th data-field='median_2019'>2019</th><th data-field='median_2026'>2026</th><th data-field='change_label'>Change, 2015 to 2026</th></tr></thead>
+        <tbody data-draw='tbl-regions-db'></tbody>
+      </table>
+    </div>
+    <div id='db-regions-figure'>
+      <ul class='nz-legend' id='db-regions-legend'>
+        <li><span class='nz-key up'></span>Improved since 2015</li>
+        <li><span class='nz-key down'></span>Worsened since 2015</li>
+      </ul>
+      <div class='nz-chart dash-skeleton' id='db-regions-chart' data-draw='fig-regions-db' data-source='region_summary_db'></div>
+    </div>
+  </div>
+  <ul class='nz-points nz-foot'>
+    <li>* Back-calculated edition (2015). Ranks are among the <span class='nz-num' data-draw='bc-n' data-source='backcalc_summary' data-field='n' data-where='id=db'>—</span> countries with all three editions, on one scale for all three editions.</li>
+    <li>A lower median rank is better. Medians are rounded to whole ranks.</li>
+    <li>Chart: one line per region, with rank 1 at the top. Point at a line for the numbers.</li>
+  </ul>
+</section>
+
 <section class='nz-section nz-card' id='db-agree'>
   <p class='nz-kicker'>Figure 5</p>
   <h2 class='nz-h2'>NeSNI-DB: rank agreement between editions</h2>
@@ -404,7 +429,7 @@
 </section>
 
 <section class='nz-section nz-card' id='db-all'>
-  <p class='nz-kicker'>Table 9</p>
+  <p class='nz-kicker'>Table 10</p>
   <h2 class='nz-h2'>NeSNI-DB: all countries, rank, rank change and score in each edition</h2>
   <ul class='nz-points'>
     <li>Select a heading to sort. A positive change in rank is a move up.</li>
@@ -434,7 +459,7 @@
 </section>
 
 <section class='nz-section nz-card' id='table8'>
-  <p class='nz-kicker'>Table 10</p>
+  <p class='nz-kicker'>Table 11</p>
   <h2 class='nz-h2'>NeSNI-DB, published editions only: ten highest and ten lowest ranks in 2026, with 2019</h2>
   <div class='nz-tablewrap'>
     <table class='nz-table fit' data-source='nesni_db' data-row-key='iso_code'>
@@ -486,7 +511,7 @@
 <h2 class='nz-part' id='part-ncd'>Part 4 · NeSNI-NCD</h2>
 
 <section class='nz-section nz-card' id='table13'>
-  <p class='nz-kicker'>Table 11</p>
+  <p class='nz-kicker'>Table 12</p>
   <h2 class='nz-h2'>NeSNI-NCD: ten highest and ten lowest ranks in 2026, with the two earlier editions</h2>
   <div class='nz-tablewrap'>
     <table class='nz-table fit' data-source='nesni_backcalc' data-row-key='iso_code'>
@@ -503,6 +528,31 @@
   <ul class='nz-points nz-foot'>
     <li>* Back-calculated edition. Change: places gained from 2015 to 2026.</li>
     <li>Ranks are among the <span class='nz-num' data-draw='bc-n' data-source='backcalc_summary' data-field='n' data-where='id=db'>—</span> countries with all three editions. Score range: 0 to 8, on one scale for all three editions.</li>
+  </ul>
+</section>
+
+<section class='nz-section nz-card' id='ncd-regions'>
+  <p class='nz-kicker'>Table 13</p>
+  <h2 class='nz-h2'>NeSNI-NCD: median rank by UN region, by edition</h2>
+  <div class='nz-split'>
+    <div class='nz-tablewrap'>
+      <table class='nz-table fit' data-source='region_summary_ncd' data-row-key='un_region'>
+        <thead><tr><th data-field='un_region'>UN region</th><th data-field='n'>Countries</th><th data-field='median_2015'>2015*</th><th data-field='median_2019'>2019*</th><th data-field='median_2026'>2026</th><th data-field='change_label'>Change, 2015 to 2026</th></tr></thead>
+        <tbody data-draw='tbl-regions-ncd'></tbody>
+      </table>
+    </div>
+    <div id='ncd-regions-figure'>
+      <ul class='nz-legend' id='ncd-regions-legend'>
+        <li><span class='nz-key up'></span>Improved since 2015</li>
+        <li><span class='nz-key down'></span>Worsened since 2015</li>
+      </ul>
+      <div class='nz-chart dash-skeleton' id='ncd-regions-chart' data-draw='fig-regions-ncd' data-source='region_summary_ncd'></div>
+    </div>
+  </div>
+  <ul class='nz-points nz-foot'>
+    <li>* Back-calculated edition (2015 and 2019). Ranks are among the <span class='nz-num' data-draw='bc-n' data-source='backcalc_summary' data-field='n' data-where='id=db'>—</span> countries with all three editions, on one scale for all three editions.</li>
+    <li>A lower median rank is better. Medians are rounded to whole ranks.</li>
+    <li>Chart: one line per region, with rank 1 at the top. Point at a line for the numbers.</li>
   </ul>
 </section>
 
@@ -539,7 +589,7 @@
 </section>
 
 <section class='nz-section nz-card' id='ncd-all'>
-  <p class='nz-kicker'>Table 12</p>
+  <p class='nz-kicker'>Table 14</p>
   <h2 class='nz-h2'>NeSNI-NCD: all countries, rank, rank change and score in each edition</h2>
   <ul class='nz-points'>
     <li>Select a heading to sort. A positive change in rank is a move up.</li>
@@ -569,7 +619,7 @@
 </section>
 
 <section class='nz-section nz-card' id='table9'>
-  <p class='nz-kicker'>Table 13</p>
+  <p class='nz-kicker'>Table 15</p>
   <h2 class='nz-h2'>NeSNI-NCD, 2026 edition only: ten highest and ten lowest ranks</h2>
   <div class='nz-tablewrap'>
     <table class='nz-table fit' data-source='nesni_ncd' data-row-key='iso_code'>
@@ -584,7 +634,7 @@
     </table>
   </div>
   <ul class='nz-points nz-foot'>
-    <li>Ranks are among the <span class='nz-num' data-draw='n-ncd' data-source='index_overview' data-field='n' data-where='id=ncd'>—</span> countries with all eight indicators in 2026, so they differ from Table 11. Score range: 0 to 8.</li>
+    <li>Ranks are among the <span class='nz-num' data-draw='n-ncd' data-source='index_overview' data-field='n' data-where='id=ncd'>—</span> countries with all eight indicators in 2026, so they differ from Table 12. Score range: 0 to 8.</li>
     <li>Adult overweight: 18 years and older, 2024. Adult diabetes: 18 years and older, 2022. Adult hypertension: 30 to 79 years, 2019. All are age-standardized WHO estimates. Cardiovascular disease: all ages, 2023, age-standardized GBD estimate.</li>
   </ul>
 </section>
@@ -592,7 +642,7 @@
 <h2 class='nz-part' id='part-compare'>Part 5 · The three versions compared</h2>
 
 <section class='nz-section nz-card' id='table11'>
-  <p class='nz-kicker'>Table 14</p>
+  <p class='nz-kicker'>Table 16</p>
   <h2 class='nz-h2'>Three editions of each version: general trend</h2>
   <ul class='nz-points'>
     <li><b>Countries:</b> the <span class='nz-num' data-draw='bc-n' data-source='backcalc_summary' data-field='n' data-where='id=db'>—</span> with all three editions. Each version is on one scale across its three editions.</li>
@@ -643,7 +693,7 @@
 </section>
 
 <section class='nz-section nz-card' id='table10'>
-  <p class='nz-kicker'>Table 15</p>
+  <p class='nz-kicker'>Table 17</p>
   <h2 class='nz-h2'>All countries: rank and score in each version, 2026</h2>
   <ul class='nz-points'>
     <li>Select a heading to sort. A dash means the country is not in that version.</li>
@@ -679,8 +729,8 @@
       <li><b>Ranks:</b> among the countries with a score in all three editions. Ranks use the unrounded score, so two countries showing the same score can hold different ranks.</li>
       <li><b>What moved a rank:</b> the change, 2015 to 2026, in the dimension index of a country relative to the average country. A positive change raises the rank, even if the value of the country itself did not improve. Changes under 0.02 count as little effect.</li>
       <li><b>NeSNI-DB and NeSNI-NCD:</b> the same formula with seven indicators for NeSNI-DB (score 0 to 7) and eight for NeSNI-NCD (0 to 8).</li>
-      <li><b>Three editions of NeSNI-DB and NeSNI-NCD</b> (Tables 8, 9, 11, 12 and 14; Figures 5 and 7): NeSNI-DB 2015, and NeSNI-NCD 2015 and 2019, are back-calculated, for the countries with all three editions. Child and anemia values are those the edition used; adult values are WHO estimates, and cardiovascular disease GBD estimates, for 2010 and 2016. Each indicator is scaled across the three editions.</li>
-      <li><b>Published editions only</b> (Tables 10, 13 and 15; Figures 6 and 8): more countries. NeSNI-DB is scaled across its two editions; NeSNI-NCD has one edition. Ranks are among the countries of that version, so they differ from the three-edition ranks.</li>
+      <li><b>Three editions of NeSNI-DB and NeSNI-NCD</b> (Tables 8, 9, 10, 12, 13, 14 and 16; Figures 5 and 7): NeSNI-DB 2015, and NeSNI-NCD 2015 and 2019, are back-calculated, for the countries with all three editions. Child and anemia values are those the edition used; adult values are WHO estimates, and cardiovascular disease GBD estimates, for 2010 and 2016. Each indicator is scaled across the three editions.</li>
+      <li><b>Published editions only</b> (Tables 11, 15 and 17; Figures 6 and 8): more countries. NeSNI-DB is scaled across its two editions; NeSNI-NCD has one edition. Ranks are among the countries of that version, so they differ from the three-edition ranks.</li>
     </ul>
   </details>
   <details class='nz-details' id='notes-missing'>

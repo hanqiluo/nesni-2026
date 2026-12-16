@@ -190,6 +190,49 @@
     },
   });
 
+  // The same, for NeSNI-DB and NeSNI-NCD: the countries with all three editions, back-calculated editions included.
+  dash.calc('region_summary_db', {
+    title: 'NeSNI-DB: median rank by UN region and edition',
+    description: 'Median NeSNI-DB rank of the countries in each UN region, in each edition, among the countries with all three editions (2015 back-calculated), rounded to a whole rank, with the change from 2015 to 2026 (positive when the median rank improved).',
+    inputs: ['nesni_backcalc'],
+    fn: (countries) => {
+      const median = (values) => {
+        const s = values.slice().sort((a, b) => a - b), m = (s.length - 1) / 2;
+        return (s[Math.floor(m)] + s[Math.ceil(m)]) / 2;
+      };
+      const groups = {};
+      for (const r of countries) (groups[r.un_region] = groups[r.un_region] || []).push(r);
+      return Object.keys(groups).sort().map((un_region) => {
+        const row = {un_region, n: groups[un_region].length};
+        for (const year of [2015, 2019, 2026]) row['median_' + year] = Math.round(median(groups[un_region].map((r) => Number(r['rank_db_' + year]))));
+        row.change = row.median_2015 - row.median_2026;
+        row.change_label = row.change > 0 ? 'Improved by ' + row.change : row.change < 0 ? 'Worsened by ' + -row.change : 'No change';
+        return row;
+      });
+    },
+  });
+
+  dash.calc('region_summary_ncd', {
+    title: 'NeSNI-NCD: median rank by UN region and edition',
+    description: 'Median NeSNI-NCD rank of the countries in each UN region, in each edition, among the countries with all three editions (2015 and 2019 back-calculated), rounded to a whole rank, with the change from 2015 to 2026 (positive when the median rank improved).',
+    inputs: ['nesni_backcalc'],
+    fn: (countries) => {
+      const median = (values) => {
+        const s = values.slice().sort((a, b) => a - b), m = (s.length - 1) / 2;
+        return (s[Math.floor(m)] + s[Math.ceil(m)]) / 2;
+      };
+      const groups = {};
+      for (const r of countries) (groups[r.un_region] = groups[r.un_region] || []).push(r);
+      return Object.keys(groups).sort().map((un_region) => {
+        const row = {un_region, n: groups[un_region].length};
+        for (const year of [2015, 2019, 2026]) row['median_' + year] = Math.round(median(groups[un_region].map((r) => Number(r['rank_ncd_' + year]))));
+        row.change = row.median_2015 - row.median_2026;
+        row.change_label = row.change > 0 ? 'Improved by ' + row.change : row.change < 0 ? 'Worsened by ' + -row.change : 'No change';
+        return row;
+      });
+    },
+  });
+
   // Hypertension, 2015 to 2026: where the countries with a lower value are, and how many fell by less than 1 point (note under Table 3).
   dash.calc('hypertension_change', {
     title: 'Hypertension change by region, 2015 to 2026',
