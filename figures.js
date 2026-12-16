@@ -400,5 +400,5 @@
     svg.addEventListener('pointerleave', () => tip.hide());
   };
   for (const name of ['stunting', 'wasting', 'overweight', 'anemia', 'lbw', 'ebf']) dash.draw('ind-' + name, indicator('indicator_summary', name));
-  for (const name of ['female_overweight', 'adult_overweight', 'diabetes', 'hypertension']) dash.draw('ind-' + name.replace('_', '-'), indicator('indicator_summary', name));
+  for (const name of ['female_overweight', 'adult_overweight', 'diabetes', 'hypertension', 'cvd']) dash.draw('ind-' + name.replace('_', '-'), indicator('indicator_summary', name));
 })();

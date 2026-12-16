@@ -130,7 +130,7 @@
 
   dash.calc('indicator_summary', {
     title: 'Indicators: median and interquartile range by edition',
-    description: 'Median and 25th to 75th percentile of each indicator across the countries with all three editions, using the values each edition used. The first six rows are the indicators of NeSNI-WHA; the last four are the additional indicators of NeSNI-DB and NeSNI-NCD. back_2015 and back_2019 mark the editions where the value is back-calculated: the edition did not use the indicator, and the value is the WHO estimate for 2010 or 2016. Improved is the number of countries with a better value in the 2026 edition than in the 2015 edition.',
+    description: 'Median and 25th to 75th percentile of each indicator across the countries with all three editions, using the values each edition used. The first six rows are the indicators of NeSNI-WHA; the last five are the additional indicators of NeSNI-DB and NeSNI-NCD. back_2015 and back_2019 mark the editions where the value is back-calculated: the edition did not use the indicator, and the value is the WHO estimate (GBD 2023 for cardiovascular disease) for 2010 or 2016. Improved is the number of countries with a better value in the 2026 edition than in the 2015 edition.',
     inputs: ['nesni_wha', 'nesni_backcalc'],
     fn: (wha, backcalc) => {
       const quantile = (values, p) => {
@@ -164,6 +164,7 @@
         summary(backcalc, 'adult_overweight', 'Overweight, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
         summary(backcalc, 'diabetes', 'Diabetes, adults 18 and older', 'NeSNI-NCD', [2015, 2019]),
         summary(backcalc, 'hypertension', 'Hypertension, adults 30 to 79', 'NeSNI-NCD', [2015, 2019]),
+        summary(backcalc, 'cvd', 'Cardiovascular disease, all ages', 'NeSNI-NCD', [2015, 2019]),
       ];
     },
   });
@@ -234,7 +235,7 @@
     fn: (wha, db, ncd, back) => [
       {id: 'wha', name: 'NeSNI-WHA', specific: 'Low birthweight, exclusive breastfeeding in infants', editions: '2015, 2019, 2026', back_calculated: 'None', n_three: wha.length, n: wha.length, score_range: '0 to 6'},
       {id: 'db', name: 'NeSNI-DB', specific: 'Low birthweight, exclusive breastfeeding in infants, overweight in adult women', editions: '2019, 2026', back_calculated: '2015', n_three: back.length, n: db.length, score_range: '0 to 7'},
-      {id: 'ncd', name: 'NeSNI-NCD', specific: 'Adult overweight, adult diabetes, adult hypertension', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 7'},
+      {id: 'ncd', name: 'NeSNI-NCD', specific: 'Adult overweight, adult diabetes, adult hypertension, cardiovascular disease', editions: '2026', back_calculated: '2015, 2019', n_three: back.length, n: ncd.length, score_range: '0 to 8'},
     ].map((row) => ({common: 'Child stunting, child wasting, child overweight, anemia in women', ...row})), // the four indicators every version uses
   });
 

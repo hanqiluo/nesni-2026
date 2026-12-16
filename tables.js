@@ -26,7 +26,7 @@
     /^rank_change/.test(field) ? change(r[field])
     : /^(wha|db|ncd)_20/.test(field) ? [r[field], fixed(2)]
     : field === 'un_region' ? [r[field], plain, 'l muted']
-    : /overweight|diabetes|hypertension/.test(field) ? [r[field], fixed(1)]
+    : /overweight|diabetes|hypertension|cvd/.test(field) ? [r[field], fixed(1)]
     : [r[field]];
   const cells = (el, r) => tr(r.iso_code, fields(el).map((field) => cellOf(r, field)));
 
@@ -87,7 +87,7 @@
   });
 
   // Correlation matrix: one row per indicator, upper triangle only; stars sit in their own span so decimals line up.
-  const CORR = ['anemia', 'lbw', 'overweight', 'ebf', 'wasting', 'female_overweight', 'adult_overweight', 'diabetes', 'hypertension'];
+  const CORR = ['anemia', 'lbw', 'overweight', 'ebf', 'wasting', 'female_overweight', 'adult_overweight', 'diabetes', 'hypertension', 'cvd'];
   dash.draw('tbl-corr', (el) => {
     const rows = NZ.rows(el, 'indicator_correlation');
     if (!rows) return;
